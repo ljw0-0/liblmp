@@ -15,12 +15,12 @@ static int lmpz_fcdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bi
         } else {
             if (LMP_UNLIKELY(err = lmpz_reserve(r, sb))) return err;
             #ifdef NDEBUG
-            lmpn_sub(lmpz_ptr(r), lmpz_get_mpn(b), sb, lmpz_get_mpn(a), sa);
+            lmpn_sub(lmpz_getptr(r), lmpz_get_mpn(b), sb, lmpz_get_mpn(a), sa);
             #else
-            int borrow = lmpn_sub(lmpz_ptr(r), lmpz_get_mpn(b), sb, lmpz_get_mpn(a), sa);
+            int borrow = lmpn_sub(lmpz_getptr(r), lmpz_get_mpn(b), sb, lmpz_get_mpn(a), sa);
             assert(!borrow);
             #endif
-            r->size = lmpz_gen_size(lmpn_norm(lmpz_ptr(r), sb), sign_b ^ sign_bit);
+            r->size = lmpz_gen_size(lmpn_norm(lmpz_getptr(r), sb), sign_b ^ sign_bit);
         }
     } else if (sa == 1) {
         limb_t au = lmpz_get_ui(a), bu = lmpz_get_ui(b);
@@ -29,17 +29,17 @@ static int lmpz_fcdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bi
         lmpz_set_signed_ui(r, rem, rem ? (cdiv ? sign_b ^ sign_bit : sign_a) : 0);
     } else if (sb == 1) {
         limb_t bu = lmpz_get_ui(b);
-        limb_t rem = lmpn_div_r_1(lmpz_ptr(a), sa, bu);
+        limb_t rem = lmpn_div_r_1(lmpz_getptr(a), sa, bu);
         if (cdiv && rem) rem = bu - rem;
         lmpz_set_signed_ui(r, rem, rem ? (cdiv ? sign_b ^ sign_bit : sign_a) : 0);
     } else {
         if (LMP_UNLIKELY((err = lmpz_reserve(r, sb)))) return err;
         if (cdiv) {
-            if (LMP_UNLIKELY(err = lmpn_cdiv_r(lmpz_ptr(r), lmpz_ptr(a), sa, lmpz_ptr(b), sb))) return err;
-            r->size = lmpz_gen_size(lmpn_norm(lmpz_ptr(r), sb), sign_b ^ sign_bit);
+            if (LMP_UNLIKELY(err = lmpn_cdiv_r(lmpz_getptr(r), lmpz_getptr(a), sa, lmpz_getptr(b), sb))) return err;
+            r->size = lmpz_gen_size(lmpn_norm(lmpz_getptr(r), sb), sign_b ^ sign_bit);
         } else {
-            if (LMP_UNLIKELY(err = lmpn_div_r(lmpz_ptr(r), lmpz_ptr(a), sa, lmpz_ptr(b), sb))) return err;
-            r->size = lmpz_gen_size(lmpn_norm(lmpz_ptr(r), sb), sign_a);
+            if (LMP_UNLIKELY(err = lmpn_div_r(lmpz_getptr(r), lmpz_getptr(a), sa, lmpz_getptr(b), sb))) return err;
+            r->size = lmpz_gen_size(lmpn_norm(lmpz_getptr(r), sb), sign_a);
         }
     }
     return 0;

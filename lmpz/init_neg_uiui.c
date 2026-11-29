@@ -1,5 +1,4 @@
 #include "lmp.h"
-#include "impl.h"
 
 int lmpz_init_neg_uiui(lmpz_t z, limb_t hi, limb_t lo) {
     if (hi == 0) lmpz_init_neg_ui(z, lo);

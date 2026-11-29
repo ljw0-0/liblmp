@@ -89,7 +89,7 @@ char *lmpz_get_str(char *str, int base, const lmpz_t z) {
         size_t sz;
         if (base > 1) {if (base <= 36) conv = "0123456789abcdefghijklmnopqrstuvwxyz";}
         else if (base >= -36) base = -base;
-        sz = lmpn_get_str((unsigned char *)d, lmpz_ptr(z), lmpz_size(z), base);
+        sz = lmpn_get_str((unsigned char *)d, lmpz_getptr(z), lmpz_size(z), base);
         if (sz == 0) {
             if (is_alloc) free(str);
             return NULL;

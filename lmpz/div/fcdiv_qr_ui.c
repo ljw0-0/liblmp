@@ -17,9 +17,9 @@ static limb_t lmpz_fcdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b, size_t sign_b
         return r ? b-r : 0;
     }
     if (LMP_UNLIKELY(lmpz_reserve(q, lmpz_size(a)))) return (limb_t)(-1);
-    limb_t r = lmpn_div_qr_1(lmpz_ptr(q), lmpz_ptr(a), lmpz_size(a), b);
+    limb_t r = lmpn_div_qr_1(lmpz_getptr(q), lmpz_getptr(a), lmpz_size(a), b);
     if ((lmpz_sign_bit(a) ^ sign_bit) && r) {
-        lmpn_add_1(lmpz_ptr(q), lmpz_ptr(q), lmpz_size(a), 1);
+        lmpn_add_1(lmpz_getptr(q), lmpz_getptr(q), lmpz_size(a), 1);
         r = b-r;
     }
     q->size = lmpz_gen_size(lmpz_size(a) - !lmpz_at(q, lmpz_size(a)-1), lmpz_sign_bit(a));

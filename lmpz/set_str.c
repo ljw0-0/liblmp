@@ -54,7 +54,7 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
         if (c == '_' || isspace(c)) continue;
         switch (c) {
             #define CASE(x, y) case x: val = y; break;
-            case 0: if (LMP_LIKELY(j)) {val=0; break;} else goto end;
+            case '0': if (LMP_LIKELY(j)) {val=0; break;} else goto end;
             CASE('1', 1)
             CASE('2', 2)
             CASE('3', 3)
@@ -133,7 +133,7 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
        * logB(base)*(j-1)-1 < n < logB(base)*j
     */
 
-    ret = lmpz_reserve(z, lmpn_limbs_for_digits(j, base));
+    ret = lmpz_reserve(z, lmpn_limbs_for_digits(j, base)+1);
     if (LMP_UNLIKELY(ret)) {
         free(tmp);
         return ret;

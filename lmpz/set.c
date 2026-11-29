@@ -7,7 +7,7 @@ int lmpz_set(lmpz_t z, const lmpz_t a) {
         else {
             int r = lmpz_reserve(z, lmpz_size(a));
             if (LMP_UNLIKELY(r)) return r;
-            memcpy(lmpz_ptr(z), lmpz_get_mpn(a), lmpz_size(a)*sizeof(limb_t));
+            memcpy(lmpz_getptr(z), lmpz_get_mpn(a), lmpz_size(a)*sizeof(limb_t));
         }
         z->size = a->size;
     }

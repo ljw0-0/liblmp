@@ -1001,11 +1001,22 @@ static int ntt(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) 
 int lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n) {
     //basecase(c, a, n, b, n);
     //return;
+    /*
     if (n < MUL_TOOM22_THRESHOLD) {basecase(c, a, n, b, n); return 0;}
     else if (n < MUL_TOOM33_THRESHOLD) return toom22(c, a, n, b, n);
     else if (n < MUL_TOOM44_THRESHOLD) return toom33(c, a, n, b, n);
     else if (n < MUL_NTT_THRESHOLD) return toom44(c, a, n, b, n);
-    else return ntt(c, a, n, b, n);
+    else return ntt(c, a, n, b, n);*/
+
+    size_t sz = lmpn_mul_n_ws_size(n);
+    limb_t *ws = NULL;
+    if (sz) {
+        ws = lmpn_alloc(sz);
+        if (LMP_UNLIKELY(!sz)) return 1;
+    }
+    lmpn_mul_n_ws(c, a, b, n, ws);
+    free(ws);
+    return 0;
 }
 
 // ---------- 辅助：分块处理极端不平衡 ----------

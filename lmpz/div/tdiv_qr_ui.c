@@ -12,7 +12,7 @@ limb_t lmpz_tdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b) {
         return ui % b;
     }
     if (LMP_UNLIKELY(lmpz_reserve(q, lmpz_size(a)))) return (limb_t)(-1);
-    limb_t r = lmpn_div_qr_1(lmpz_ptr(q), lmpz_ptr(a), lmpz_size(a), b);
+    limb_t r = lmpn_div_qr_1(lmpz_getptr(q), lmpz_getptr(a), lmpz_size(a), b);
     q->size = lmpz_gen_size(lmpz_size(a) - !lmpz_at(q, lmpz_size(a)-1), lmpz_sign_bit(a));
     return r;
 }

@@ -4,7 +4,7 @@ int lmpz_cmp(const lmpz_t a, const lmpz_t b) {
     if (a == b) return 0;
     if (a->size == b->size) {
         if (lmpz_sign_bit(a)) {const lmpz *tmp = a; a = b; b = tmp;}
-        return lmpz_size(a) <= 1 ? limb_cmp(lmpz_get_ui(a), lmpz_get_ui(b)) : lmpn_cmp(lmpz_ptr(a), lmpz_ptr(b), lmpz_size(a));
+        return lmpz_size(a) <= 1 ? limb_cmp(lmpz_get_ui(a), lmpz_get_ui(b)) : lmpn_cmp(lmpz_getptr(a), lmpz_getptr(b), lmpz_size(a));
     } else {
         size_t msk, sa, sb;
         #ifdef SIZE_WIDTH

@@ -18,7 +18,7 @@ int lmpz_divexact(lmpz_t q, const lmpz_t a, const lmpz_t b) {
 
     size_t qn = sa - sb + 1;
     if (LMP_UNLIKELY(err = lmpz_reserve(q, qn))) return err;
-    if (LMP_UNLIKELY(err = lmpn_divexact(lmpz_ptr(q), lmpz_get_mpn(a), sa, lmpz_get_mpn(b), sb))) return err;
-    q->size = lmpz_gen_size(lmpn_norm(lmpz_ptr(q), qn), lmpz_sign_bit(a) ^ lmpz_sign_bit(b));
+    if (LMP_UNLIKELY(err = lmpn_divexact(lmpz_getptr(q), lmpz_get_mpn(a), sa, lmpz_get_mpn(b), sb))) return err;
+    q->size = lmpz_gen_size(lmpn_norm(lmpz_getptr(q), qn), lmpz_sign_bit(a) ^ lmpz_sign_bit(b));
     return 0;
 }

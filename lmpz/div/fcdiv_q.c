@@ -17,18 +17,18 @@ static int lmpz_fcdiv_q(lmpz_t q, const lmpz_t a, const lmpz_t b, size_t sign_bi
         lmpz_set_signed_ui(q, au / bu + (cdiv && au % bu), sign_a ^ sign_b);
     } else if (sb == 1) {
         if (LMP_UNLIKELY(err = lmpz_reserve(q, sa))) return err;
-        if (lmpn_div_qr_1(lmpz_ptr(q), lmpz_ptr(a), sa, lmpz_get_ui(b)) && cdiv) {
+        if (lmpn_div_qr_1(lmpz_getptr(q), lmpz_getptr(a), sa, lmpz_get_ui(b)) && cdiv) {
             #ifdef NDEBUG
-            lmpn_add_1(lmpz_ptr(q), lmpz_ptr(q), sa, 1);
+            lmpn_add_1(lmpz_getptr(q), lmpz_getptr(q), sa, 1);
             #else
-            limb_t carry = lmpn_add_1(lmpz_ptr(q), lmpz_ptr(q), sa, 1);
+            limb_t carry = lmpn_add_1(lmpz_getptr(q), lmpz_getptr(q), sa, 1);
             assert(!carry);
             #endif
         }
         q->size = lmpz_gen_size(sa - !lmpz_at(q, sa-1), sign_a ^ sign_b);
     } else {
         size_t qn = sa - sb + 1;
-        if (LMP_UNLIKELY((err = lmpz_reserve(q, qn)) || (err = cdiv ? lmpn_cdiv_q(lmpz_ptr(q), lmpz_ptr(a), sa, lmpz_ptr(b), sb) : lmpn_div_q(lmpz_ptr(q), lmpz_ptr(a), sa, lmpz_ptr(b), sb)))) return err;
+        if (LMP_UNLIKELY((err = lmpz_reserve(q, qn)) || (err = cdiv ? lmpn_cdiv_q(lmpz_getptr(q), lmpz_getptr(a), sa, lmpz_getptr(b), sb) : lmpn_div_q(lmpz_getptr(q), lmpz_getptr(a), sa, lmpz_getptr(b), sb)))) return err;
         q->size = lmpz_gen_size(qn - !lmpz_at(q, qn-1), sign_a ^ sign_b);
     }
     return 0;

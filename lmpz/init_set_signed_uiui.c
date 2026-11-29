@@ -1,5 +1,4 @@
 #include "lmp.h"
-#include "impl.h"
 
 int lmpz_init_set_signed_uiui(lmpz_t z, limb_t hi, limb_t lo, size_t sign_bit) {
     if (hi == 0) lmpz_init_set_signed_ui(z, lo, sign_bit);

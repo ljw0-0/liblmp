@@ -11,9 +11,9 @@ int lmpz_gcd(lmpz_t g, const lmpz_t a, const lmpz_t b) {
         limb_t *ap, *bp;
         if (LMP_UNLIKELY(!(ap = lmpn_alloc(an)))) return LMP_ENOMEM;
         if (LMP_UNLIKELY(!(bp = lmpn_alloc(bn)))) goto cleanup;
-        memcpy(ap, lmpz_ptr(a), an * sizeof(limb_t));
-        memcpy(bp, lmpz_ptr(b), bn * sizeof(limb_t));
-        if (LMP_UNLIKELY(an >= bn ? (lmpz_reserve(g, an) || !(gn = lmpn_gcd(lmpz_ptr(g), ap, an, bp, bn))) : (lmpz_reserve(g, bn) || !(gn = lmpn_gcd(lmpz_ptr(g), bp, bn, ap, an))))) {
+        memcpy(ap, lmpz_getptr(a), an * sizeof(limb_t));
+        memcpy(bp, lmpz_getptr(b), bn * sizeof(limb_t));
+        if (LMP_UNLIKELY(an >= bn ? (lmpz_reserve(g, an) || !(gn = lmpn_gcd(lmpz_getptr(g), ap, an, bp, bn))) : (lmpz_reserve(g, bn) || !(gn = lmpn_gcd(lmpz_getptr(g), bp, bn, ap, an))))) {
             free(bp);
             cleanup:
             free(ap);

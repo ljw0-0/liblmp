@@ -22,6 +22,7 @@ typedef struct {
     uintptr_t a;
     size_t n;
 } dc_t;
+#include <stdio.h>
 
 static size_t _lmpn_set_str_dc(limb_t *a, const unsigned char *str, size_t len, int base, const dc_t *pow) {
     if (len < SET_STR_THRESHOLD) return lmpn_set_str_basic(a, str, len, base);

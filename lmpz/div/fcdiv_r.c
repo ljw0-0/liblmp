@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 static int lmpz_fcdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bit) {
     int err;

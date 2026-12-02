@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 #include <string.h>
 
 #define MUL_TOOM22_THRESHOLD 20
@@ -6,6 +7,11 @@
 #define MUL_TOOM44_THRESHOLD 58
 #define MUL_NTT_THRESHOLD 2000
 #define MUL_BASECASE_MAX_UN 500
+
+#define SQR_TOOM22_THRESHOLD 20
+#define SQR_TOOM33_THRESHOLD 41
+#define SQR_TOOM44_THRESHOLD 58
+#define SQR_NTT_THRESHOLD 2000
 
 /* --------- size --------- */
 
@@ -54,14 +60,14 @@ static size_t toom32_ws_size(size_t n, size_t m) {
 
 static size_t toom42_ws_size(size_t n, size_t m) {
     size_t l, ha, hb, inner;
-    if (!(m > 7 && n * 2 > 3 * m + 5 && n < 4 * m - 15 && n >= m))
-        return toom33_ws_size(n);
     l = n >= 2 * m ? (n + 3) >> 2 : (m + 1) >> 1;
     ha = n - 3 * l;
     hb = m - l;
-    inner = toom33_ws_size(l + 1);
-    if (ha < hb) { size_t t = ha; ha = hb; hb = t; }
-    return 11 * l + 9 + max_size(inner, toom42_ws_size(ha, hb));
+    inner = lmpn_mul_ws_size(l, l);
+    inner = max_size(inner, lmpn_mul_ws_size(l + 1, l));
+    inner = max_size(inner, lmpn_mul_ws_size(l + 1, l + 1));
+    inner = max_size(inner, lmpn_mul_ws_size(ha, hb));
+    return 11 * l + 9 + inner;
 }
 
 static size_t ntt_ws_size(size_t n, size_t m) {
@@ -98,12 +104,12 @@ size_t lmpn_mul_ws_size(size_t n, size_t m) {
         return inner_ws + m + (tail ? lmpn_mul_ws_size(tail, m) : 0);
     }
 
-    /* 情况 3：toom42 分块 */
+    /* 情况 3：用 2:1 Toom32 分块处理极不平衡输入 */
     if (n >= 4 * m - 15) {
         size_t chunk = 2 * m;
         size_t tail = n - chunk;
-        size_t inner_ws = toom42_ws_size(chunk, m);
-        while (tail >= 3 * m) tail -= chunk;
+        size_t inner_ws = toom32_ws_size(chunk, m);
+        while (tail >= 3 * m - 8) tail -= chunk;
         return inner_ws + m + (tail ? lmpn_mul_ws_size(tail, m) : 0);
     }
 
@@ -133,9 +139,7 @@ size_t lmpn_mul_ws_size(size_t n, size_t m) {
  * tp: 临时, n+1 limb
  * 返回: 1 表示 xm 实际为负（取绝对值之前）
  */
-static int toom_eval_dgr3_pm1(limb_t *xp, limb_t *xm,
-                              const limb_t *x0, size_t n,
-                              size_t s, limb_t *tp) {
+static int toom_eval_dgr3_pm1(limb_t *xp, limb_t *xm, const limb_t *x0, size_t n, size_t s, limb_t *tp) {
     const limb_t *x1 = x0 + n;
     const limb_t *x2 = x0 + 2 * n;
     const limb_t *x3 = x0 + 3 * n;
@@ -152,9 +156,7 @@ static int toom_eval_dgr3_pm1(limb_t *xp, limb_t *xm,
 /* 求值：xp = x0 + 2x1 + 4x2 + 8x3, xm = |x0 - 2x1 + 4x2 - 8x3|
  * tp: 临时, 2n+2 limb (前 n+1 存 t1, 后 n+1 存 t2)
  */
-static int toom_eval_dgr3_pm2(limb_t *xp, limb_t *xm,
-                              const limb_t *x0, size_t n,
-                              size_t s, limb_t *tp) {
+static int toom_eval_dgr3_pm2(limb_t *xp, limb_t *xm, const limb_t *x0, size_t n, size_t s, limb_t *tp) {
     const limb_t *x1 = x0 + n;
     const limb_t *x2 = x0 + 2 * n;
     const limb_t *x3 = x0 + 3 * n;
@@ -187,9 +189,7 @@ static int toom_eval_dgr3_pm2(limb_t *xp, limb_t *xm,
  * v1, vm1 在 ws 上，各 2k+1
  * 结果原地累加回 c
  */
-static void interpolate_4pts(limb_t *c, limb_t *v1, limb_t *vm1,
-                             limb_t *c2, const limb_t *vinf,
-                             size_t k, size_t twor, int sa) {
+static void interpolate_4pts(limb_t *c, limb_t *v1, limb_t *vm1, limb_t *c2, const limb_t *vinf, size_t k, size_t twor, int sa) {
     size_t t = 2 * k + 1;
 
     if (sa) {
@@ -304,9 +304,7 @@ static void interpolate_5pts(limb_t *c, limb_t *v2, limb_t *vm1, size_t k, size_
  * w6n:   vinf 长度 (s+t)
  * tp:    临时, 2n+1 limb
  */
-static void interpolate_7pts(limb_t *rp, size_t n, int flags,
-                             limb_t *w1, limb_t *w3, limb_t *w4, limb_t *w5,
-                             size_t w6n, limb_t *tp) {
+static void interpolate_7pts(limb_t *rp, size_t n, int flags, limb_t *w1, limb_t *w3, limb_t *w4, limb_t *w5, size_t w6n, limb_t *tp) {
     size_t m = 2 * n + 1;
     limb_t *w0 = rp;
     limb_t *w2 = rp + 2 * n;
@@ -680,11 +678,6 @@ static void toom42(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t
     limb_t *v0, *v1, *vinf;
     int sgn;
 
-    if (!(m > 7 && n * 2 > 3 * m + 5 && n < 4 * m - 15 && n >= m)) {
-        toom33(c, a, n, b, m, ws);
-        return;
-    }
-
     l    = n >= 2 * m ? (n + 3) >> 2 : (m + 1) >> 1;
     ha   = n - 3 * l;
     hb   = m - l;
@@ -717,8 +710,8 @@ static void toom42(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t
     sgn = lmpn_sub(pm1, pm1, l + 1, tmp, l + 1);
     if (sgn) lmpn_neg(pm1, pm1, l + 1);
 
-    p2[l] = lmpn_addlsh1(p2, a, l, a + l, l);
-    lmpn_addlsh2(p2, p2, l + 1, a + 2 * l, l);
+    p2[l] = lmpn_addlsh1_n(p2, a, a + l, l);
+    p2[l] += lmpn_addlsh2_n(p2, p2, a + 2 * l, l);
     lmpn_addlsh(p2, p2, l + 1, a + 3 * l, ha, 3);
 
     q1[l] = lmpn_add(q1, b, l, b + l, hb);
@@ -730,15 +723,14 @@ static void toom42(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t
     q2[l] = lmpn_addlsh1(q2, b, l, b + l, hb);
 
     /* 递归：v0, vm1, v2, vinf, v1 最后（会覆盖 vinf[0..1]） */
-    toom42(v0, a, l, b, l, scratch_out);
-    toom42(vm1, pm1, l + 1, qm1, l, scratch_out);
-    toom42(v2, p2, l + 1, q2, l + 1, scratch_out);
-    if (ha >= hb) toom42(vinf, a + 3 * l, ha, b + l, hb, scratch_out);
-    else          toom42(vinf, b + l, hb, a + 3 * l, ha, scratch_out);
+    lmpn_mul_ws(v0, a, l, b, l, scratch_out);
+    lmpn_mul_ws(vm1, pm1, l + 1, qm1, l, scratch_out);
+    lmpn_mul_ws(v2, p2, l + 1, q2, l + 1, scratch_out);
+    lmpn_mul_ws(vinf, a + 3 * l, ha, b + l, hb, scratch_out);
 
     {
         limb_t vinf0 = vinf[0], vinf1 = vinf[1];
-        toom42(v1, p1, l + 1, q1, l + 1, scratch_out);
+        lmpn_mul_ws(v1, p1, l + 1, q1, l + 1, scratch_out);
         vinf[1] = vinf1;
         interpolate_5pts(c, v2, vm1, l, twor, sgn, vinf0);
     }
@@ -931,19 +923,19 @@ void lmpn_mul_ws(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m
         return;
     }
 
-    /* ---- 情况 3：toom42 分块 ---- */
+    /* ---- 情况 3：用 2:1 Toom32 分块处理极不平衡输入 ---- */
     if (n >= 4 * m - 15) {
         size_t chunk = 2 * m;
-        size_t inner_ws = toom42_ws_size(chunk, m);
+        size_t inner_ws = toom32_ws_size(chunk, m);
         limb_t *tp = ws + inner_ws;
         limb_t cy;
 
-        toom42(c, a, chunk, b, m, ws);
+        toom32(c, a, chunk, b, m, ws);
         memcpy(tp, c + chunk, m * sizeof(limb_t));
         a += chunk; n -= chunk; c += chunk;
 
-        while (n >= 3 * m) {
-            toom42(c, a, chunk, b, m, ws);
+        while (n >= 3 * m - 8) {
+            toom32(c, a, chunk, b, m, ws);
             cy = lmpn_add_n(c, c, tp, m);
             lmpn_add_1(c + m, c + m, chunk, cy);
             memcpy(tp, c + chunk, m * sizeof(limb_t));

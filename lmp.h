@@ -3,8 +3,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <limits.h>
-#include <assert.h>
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
 # include <stdbit.h>
 #endif
@@ -178,57 +176,23 @@ void lmpn_neg(limb_t *b, const limb_t *a, size_t n);
 
 int lmpn_add_1(limb_t *c, const limb_t *a, size_t n, limb_t b);
 int lmpn_add_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
-
-LMP_INLINE int lmpn_add(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    assert(n >= m);
-    return (n ^ m) ? lmpn_add_1(c+m, a+m, n-m, lmpn_add_n(c, a, b, m)) : lmpn_add_n(c, a, b, m);
-}
+int lmpn_add(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m);
 
 int lmpn_sub_1(limb_t *c, const limb_t *a, size_t n, limb_t b);
 int lmpn_sub_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
-
-LMP_INLINE int lmpn_sub(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    assert(n >= m);
-    return (n ^ m) ? lmpn_sub_1(c+m, a+m, n-m, lmpn_sub_n(c, a, b, m)) : lmpn_sub_n(c, a, b, m);
-}
+int lmpn_sub(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m);
 
 limb_t lmpn_addlsh1_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
 limb_t lmpn_addlsh2_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
 limb_t lmpn_addlsh_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n, int cnt);
 
-LMP_INLINE limb_t lmpn_addlsh1(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    assert(n >= m);
-    return (n ^ m) ? (limb_t)lmpn_add_1(c+m, a+m, n-m, lmpn_addlsh1_n(c, a, b, m)) : lmpn_addlsh1_n(c, a, b, m);
-}
-
-LMP_INLINE limb_t lmpn_addlsh2(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    assert(n >= m);
-    return (n ^ m) ? (limb_t)lmpn_add_1(c+m, a+m, n-m, lmpn_addlsh2_n(c, a, b, m)) : lmpn_addlsh2_n(c, a, b, m);
-}
-
-LMP_INLINE limb_t lmpn_addlsh(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, int cnt) {
-    assert(n >= m);
-    return (n ^ m) ? (limb_t)lmpn_add_1(c+m, a+m, n-m, lmpn_addlsh_n(c, a, b, m, cnt)) : lmpn_addlsh_n(c, a, b, m, cnt);
-}
+limb_t lmpn_addlsh1(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m);
+limb_t lmpn_addlsh2(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m);
+limb_t lmpn_addlsh(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, int cnt);
 
 limb_t lmpn_sublsh1_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
 limb_t lmpn_sublsh2_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
 limb_t lmpn_sublsh_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n, int cnt);
-
-LMP_INLINE limb_t lmpn_sublsh1(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    assert(n >= m);
-    return (n ^ m) ? (limb_t)lmpn_sub_1(c+m, a+m, n-m, lmpn_sublsh1_n(c, a, b, m)) : lmpn_sublsh1_n(c, a, b, m);
-}
-
-LMP_INLINE limb_t lmpn_sublsh2(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    assert(n >= m);
-    return (n ^ m) ? (limb_t)lmpn_sub_1(c+m, a+m, n-m, lmpn_sublsh2_n(c, a, b, m)) : lmpn_sublsh2_n(c, a, b, m);
-}
-
-LMP_INLINE limb_t lmpn_sublsh(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, int cnt) {
-    assert(n >= m);
-    return (n ^ m) ? (limb_t)lmpn_sub_1(c+m, a+m, n-m, lmpn_sublsh_n(c, a, b, m, cnt)) : lmpn_sublsh_n(c, a, b, m, cnt);
-}
 
 int lmpn_subrsh1_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
 int lmpn_subrsh2_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
@@ -241,6 +205,7 @@ limb_t lmpn_submul_1(limb_t *c, const limb_t *a, size_t n, limb_t b);
 
 size_t lmpn_mul_n_ws_size(size_t n);
 size_t lmpn_mul_ws_size(size_t n, size_t m);
+size_t lmpn_sqr_ws_size(size_t n);
 
 void lmpn_mul_n_ws(limb_t *c, const limb_t *a, const limb_t *b, size_t n, limb_t *ws);
 void lmpn_mul_ws(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
@@ -248,6 +213,7 @@ void lmpn_sqr_ws(limb_t *b, const limb_t *a, size_t n, limb_t *ws);
 
 int lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
 int lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m);
+int lmpn_sqr(limb_t *c, const limb_t *a, size_t n);
 
 #define lmpn_sqr(c, a, n) lmpn_mul_n(c, a, a, n)
 
@@ -312,6 +278,8 @@ int lmpn_divexact(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t 
 
 // numtheory
 
+size_t lmpn_gcd_ws(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, limb_t *ws);
+size_t lmpn_gcd_ws_size(size_t n, size_t m);
 size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m);
 limb_t lmpn_gcd_1(const limb_t *a, size_t n, limb_t b);
 
@@ -319,6 +287,12 @@ limb_t lmpn_gcd_1(const limb_t *a, size_t n, limb_t b);
 
 size_t lmpn_sizeinbase(const limb_t *a, size_t n, int base);
 size_t lmpn_limbs_for_digits(size_t len, int base);
+
+size_t lmpn_get_str_ws_size(size_t n, int base);
+size_t lmpn_set_str_ws_size(size_t str_len, int base);
+size_t lmpn_get_str_ws(unsigned char *str, const limb_t *a, size_t n, int base, limb_t *ws);
+size_t lmpn_set_str_ws(limb_t *a, const unsigned char *str, size_t str_len, int base, limb_t *ws);
+
 size_t lmpn_get_str(unsigned char *str, const limb_t *a, size_t n, int base);
 size_t lmpn_set_str(limb_t *a, const unsigned char *str, size_t str_len, int base);
 
@@ -472,8 +446,8 @@ int _lmpz_aors(lmpz_t z, const lmpz_t a, const lmpz_t b, size_t sign_bit);
 #define lmpz_sub_ui(z, a, b)         _lmpz_aors_ui(z, a, b, LMPZ_SIGN_BIT)
 #define lmpz_sub_mpn(z, a, bp, bn)   _lmpz_aors_mpn(z, a, bp, bn, LMPZ_SIGN_BIT)
 
-LMP_INLINE int lmpz_add_si(lmpz_t z, const lmpz_t a, slimb_t b) {return b >= 0 ? lmpz_add_ui(z, a, b) : lmpz_sub_ui(z, a, -(limb_t)b);}
-LMP_INLINE int lmpz_sub_si(lmpz_t z, const lmpz_t a, slimb_t b) {return b >= 0 ? lmpz_sub_ui(z, a, b) : lmpz_add_ui(z, a, -(limb_t)b);}
+int lmpz_add_si(lmpz_t z, const lmpz_t a, slimb_t b);
+int lmpz_sub_si(lmpz_t z, const lmpz_t a, slimb_t b);
 
 int lmpz_ui_sub(lmpz_t z, limb_t a, const lmpz_t b);
 int lmpz_mpn_sub(lmpz_t z, const limb_t *ap, size_t an, const lmpz_t b);

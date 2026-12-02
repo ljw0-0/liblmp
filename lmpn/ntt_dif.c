@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 /*
 void lmpn_ntt_dif(limb_t *restrict a, size_t n, limb_t p, const limb_t *restrict wk) {
     assert(n > 0 && (n & (n - 1)) == 0); // n must be a power of 2

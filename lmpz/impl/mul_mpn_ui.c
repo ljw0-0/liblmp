@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 int _lmpz_mul_mpn_ui(lmpz_t z, size_t sign_bit, limb_t *ap, size_t an, limb_t b) {
     assert(ap[an-1]);

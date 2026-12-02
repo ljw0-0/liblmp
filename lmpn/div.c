@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 #include <string.h>
 
 static size_t div_generic_ws_size(size_t n, size_t m, int with_q) {

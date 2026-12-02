@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 limb_t limb_inv(limb_t a) {
     assert(a & 1);

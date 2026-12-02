@@ -1,5 +1,6 @@
 #include "lmp.h"
 #include "impl.h"
+#include <assert.h>
 #include <string.h>
 
 static size_t stein(limb_t *g, limb_t a[2], limb_t b[2]) {
@@ -24,7 +25,7 @@ static size_t stein(limb_t *g, limb_t a[2], limb_t b[2]) {
         }                                                               \
     } while(0)
 
-    int ctza, ctzb;
+    int ctza = 0, ctzb = 0;
     move_and_ctz(ctza, a);
     move_and_ctz(ctzb, b);
     if (ctza > ctzb) ctza = ctzb;
@@ -69,7 +70,7 @@ static size_t stein(limb_t *g, limb_t a[2], limb_t b[2]) {
     return 1 + (g[1] == 0);
 }
 
-static size_t lehmer(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
+static size_t lehmer(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, limb_t *ws) {
     while (m) {
         /*
          [[A  B  x]]
@@ -80,7 +81,7 @@ static size_t lehmer(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
         int sgn = 8;
         while (n > m) {
             amodb:
-            if (LMP_UNLIKELY(lmpn_div_r(a, a, n, b, m))) return 0;
+            lmpn_div_r_ws(a, a, n, b, m, ws);
             n = lmpn_norm(a, m);
             if (n == 0) {
                 memcpy(g, a, n*sizeof(limb_t));
@@ -125,8 +126,7 @@ static size_t lehmer(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
 
         assert(sgn == 8 || sgn == 6 || sgn == 9);
 
-        tmp = lmpn_alloc(n);
-        if (LMP_UNLIKELY(!tmp)) return 0;
+        tmp = ws;
         
         if (sgn == 6) {
             // B, C < 0
@@ -155,8 +155,6 @@ static size_t lehmer(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
         m = lmpn_norm(b, m);
 
         assert(n>=m && (n > m || lmpn_cmp(a, b, n) >= 0));
-        free(tmp);
-
         if (m==1) {
             *g = lmpn_gcd_1(a, n, b[0]);
             return 1;
@@ -166,12 +164,31 @@ static size_t lehmer(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
     return n;
 }
 
-size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
+size_t lmpn_gcd_ws_size(size_t n, size_t m) {
+    size_t ws_size, div_ws_size, bound;
+    assert(n >= m && m >= 1);
+    if (m == 1 || n == 2) return 0;
+    div_ws_size = lmpn_div_r_ws_size(n, m);
+    bound = 2 * n + m + lmpn_mul_ws_size(2 * m, m);
+    ws_size = div_ws_size > bound ? div_ws_size : bound;
+    return ws_size > n ? ws_size : n;
+}
+
+size_t lmpn_gcd_ws(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, limb_t *ws) {
     assert(n >= m && m >= 1);
     if (m == 1) {
         *g = lmpn_gcd_1(a, n, b[0]);
         return 1;
     }
     if (n == 2) return stein(g, a, b);
-    return lehmer(g, a, n, b, m);
+    return lehmer(g, a, n, b, m, ws);
+}
+
+size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
+    size_t ws_size = lmpn_gcd_ws_size(n, m);
+    limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
+    if (LMP_UNLIKELY(ws_size && !ws)) return 0;
+    size_t gn = lmpn_gcd_ws(g, a, n, b, m, ws);
+    free(ws);
+    return gn;
 }

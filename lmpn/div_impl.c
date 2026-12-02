@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 #include <string.h>
 
 #define DIV_DC_THRESHOLD 200

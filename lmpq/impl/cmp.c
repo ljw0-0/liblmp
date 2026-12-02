@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 typedef struct {
     const limb_t *a, *b;

@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 #include <string.h>
 
 int lmpn_divexact(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m) {
@@ -31,6 +32,7 @@ int lmpn_divexact(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t 
         lmpn_rshift(tb, b, m, ctz);
         if (m < b_len) tb[m-1] |= b[m] << (LIMB_WIDTH - ctz);
         r = _lmpn_bdiv_q(q, ta, n, tb, m);
+        free(tb);
     }
 
     free(ta);

@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 void lmpn_divexact_1(limb_t *q, const limb_t *a, size_t n, limb_t b) {
     limb_t inv, borrow = 0;

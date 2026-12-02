@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 limb_t lmpn_div_r_1(const limb_t *a, size_t n, limb_t b) {
     limb_t ans, base;

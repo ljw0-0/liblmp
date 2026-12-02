@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 int lmpz_tdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b) {
     int err;

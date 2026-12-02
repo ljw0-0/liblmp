@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 static void bdiv_q_basecase(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m) {
     limb_t inv = limb_inv(b[0]);

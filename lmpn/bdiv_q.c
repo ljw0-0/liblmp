@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 #include <string.h>
 
 int lmpn_bdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m) {

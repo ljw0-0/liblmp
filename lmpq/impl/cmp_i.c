@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 static int cmp(const limb_t *pp, size_t pn, const limb_t *qp, size_t qn, limb_t b) {
     // p/q cmp b <=> p cmp q*b

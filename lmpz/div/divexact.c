@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include <assert.h>
 
 int lmpz_divexact(lmpz_t q, const lmpz_t a, const lmpz_t b) {
     int err;

@@ -37,9 +37,7 @@ size_t lmpn_cdiv_r_ws_size(size_t n, size_t m) {
     return div_generic_ws_size(n, m, 0);
 }
 
-static int generic_ws(limb_t *q, limb_t *r, int cdiv,
-                     const limb_t *a, size_t n, const limb_t *b, size_t m,
-                     limb_t *ws) {
+static void generic_ws(limb_t *q, limb_t *r, int cdiv, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
     limb_t *tmp_a, *tmp_b, *core_ws;
     int clz;
 
@@ -71,12 +69,8 @@ static int generic_ws(limb_t *q, limb_t *r, int cdiv,
         }
 
         if (n > m) {
-            if (q) {
-                if (LMP_UNLIKELY(_lmpn_div_qr_ws(q, tmp_a, n, tmp_b, m, core_ws)))
-                    return 1;
-            } else if (LMP_UNLIKELY(_lmpn_div_r_ws(tmp_a, n, tmp_b, m, core_ws))) {
-                return 1;
-            }
+            if (q) _lmpn_div_qr_ws(q, tmp_a, n, tmp_b, m, core_ws);
+            else _lmpn_div_r_ws(tmp_a, n, tmp_b, m, core_ws);
         }
 
         if (cdiv && !lmpn_is_zero(tmp_a, m)) {
@@ -102,12 +96,8 @@ static int generic_ws(limb_t *q, limb_t *r, int cdiv,
         }
 
         if (n > m) {
-            if (q) {
-                if (LMP_UNLIKELY(_lmpn_div_qr_ws(q, tmp_a, n, b, m, core_ws)))
-                    return 1;
-            } else if (LMP_UNLIKELY(_lmpn_div_r_ws(tmp_a, n, b, m, core_ws))) {
-                return 1;
-            }
+            if (q) _lmpn_div_qr_ws(q, tmp_a, n, b, m, core_ws);
+            else _lmpn_div_r_ws(tmp_a, n, b, m, core_ws);
         }
 
         if (cdiv && !lmpn_is_zero(tmp_a, m)) {
@@ -117,76 +107,61 @@ static int generic_ws(limb_t *q, limb_t *r, int cdiv,
             memcpy(r, tmp_a, m * sizeof(limb_t));
         }
     }
+}
+
+void lmpn_div_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+    generic_ws(q, r, 0, a, n, b, m, ws);
+}
+
+void lmpn_div_q_ws(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+    generic_ws(q, NULL, 0, a, n, b, m, ws);
+}
+
+void lmpn_div_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+    generic_ws(NULL, r, 0, a, n, b, m, ws);
+}
+
+void lmpn_cdiv_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+    generic_ws(q, r, 1, a, n, b, m, ws);
+}
+
+void lmpn_cdiv_q_ws(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+    generic_ws(q, NULL, 1, a, n, b, m, ws);
+}
+
+void lmpn_cdiv_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+    generic_ws(NULL, r, 1, a, n, b, m, ws);
+}
+
+static int generic_alloc(limb_t *q, limb_t *r, int cdiv, const limb_t *a, size_t n, const limb_t *b, size_t m) {
+    size_t ws_size = div_generic_ws_size(n, m, q != NULL);
+    limb_t *ws = lmpn_alloc(ws_size);
+    if (LMP_UNLIKELY(!ws)) return 1;
+    generic_ws(q, r, cdiv, a, n, b, m, ws);
+    free(ws);
     return 0;
 }
 
-int lmpn_div_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n,
-                   const limb_t *b, size_t m, limb_t *ws) {
-    return generic_ws(q, r, 0, a, n, b, m, ws);
-}
-
-int lmpn_div_q_ws(limb_t *q, const limb_t *a, size_t n,
-                  const limb_t *b, size_t m, limb_t *ws) {
-    return generic_ws(q, NULL, 0, a, n, b, m, ws);
-}
-
-int lmpn_div_r_ws(limb_t *r, const limb_t *a, size_t n,
-                  const limb_t *b, size_t m, limb_t *ws) {
-    return generic_ws(NULL, r, 0, a, n, b, m, ws);
-}
-
-int lmpn_cdiv_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n,
-                    const limb_t *b, size_t m, limb_t *ws) {
-    return generic_ws(q, r, 1, a, n, b, m, ws);
-}
-
-int lmpn_cdiv_q_ws(limb_t *q, const limb_t *a, size_t n,
-                   const limb_t *b, size_t m, limb_t *ws) {
-    return generic_ws(q, NULL, 1, a, n, b, m, ws);
-}
-
-int lmpn_cdiv_r_ws(limb_t *r, const limb_t *a, size_t n,
-                   const limb_t *b, size_t m, limb_t *ws) {
-    return generic_ws(NULL, r, 1, a, n, b, m, ws);
-}
-
-static int generic_alloc(limb_t *q, limb_t *r, int cdiv,
-                         const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    size_t ws_size = div_generic_ws_size(n, m, q != NULL);
-    limb_t *ws = lmpn_alloc(ws_size);
-    int ret;
-    if (LMP_UNLIKELY(!ws)) return 1;
-    ret = generic_ws(q, r, cdiv, a, n, b, m, ws);
-    free(ws);
-    return ret;
-}
-
-int lmpn_div_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n,
-                const limb_t *b, size_t m) {
+int lmpn_div_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     return generic_alloc(q, r, 0, a, n, b, m);
 }
 
-int lmpn_div_q(limb_t *q, const limb_t *a, size_t n,
-               const limb_t *b, size_t m) {
+int lmpn_div_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     return generic_alloc(q, NULL, 0, a, n, b, m);
 }
 
-int lmpn_div_r(limb_t *r, const limb_t *a, size_t n,
-               const limb_t *b, size_t m) {
+int lmpn_div_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     return generic_alloc(NULL, r, 0, a, n, b, m);
 }
 
-int lmpn_cdiv_q(limb_t *q, const limb_t *a, size_t n,
-                const limb_t *b, size_t m) {
+int lmpn_cdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     return generic_alloc(q, NULL, 1, a, n, b, m);
 }
 
-int lmpn_cdiv_r(limb_t *r, const limb_t *a, size_t n,
-                const limb_t *b, size_t m) {
+int lmpn_cdiv_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     return generic_alloc(NULL, r, 1, a, n, b, m);
 }
 
-int lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n,
-                 const limb_t *b, size_t m) {
+int lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     return generic_alloc(q, r, 1, a, n, b, m);
 }

@@ -263,32 +263,38 @@ limb_t lmpn_div_qr_1(limb_t *q, const limb_t *a, size_t n, limb_t b);
 #define lmpn_tdiv_r_1 lmpn_div_r_1
 #define lmpn_tdiv_qr_1 lmpn_div_qr_1
 
-int _lmpn_div_r(limb_t *a, size_t n, const limb_t *b, size_t m);
-int _lmpn_div_qr(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m);
+void _lmpn_div_r_ws(limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+void _lmpn_div_qr_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+
+void lmpn_div_q_ws(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+void lmpn_div_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+void lmpn_div_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+
+void lmpn_cdiv_q_ws(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+void lmpn_cdiv_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+void lmpn_cdiv_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+
 size_t _lmpn_div_r_ws_size(size_t n, size_t m);
 size_t _lmpn_div_qr_ws_size(size_t n, size_t m);
-int _lmpn_div_r_ws(limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
-int _lmpn_div_qr_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
+
+size_t lmpn_div_q_ws_size(size_t n, size_t m);
+size_t lmpn_div_r_ws_size(size_t n, size_t m);
+size_t lmpn_div_qr_ws_size(size_t n, size_t m);
+
+size_t lmpn_cdiv_q_ws_size(size_t n, size_t m);
+size_t lmpn_cdiv_r_ws_size(size_t n, size_t m);
+size_t lmpn_cdiv_qr_ws_size(size_t n, size_t m);
+
+int _lmpn_div_r(limb_t *a, size_t n, const limb_t *b, size_t m);
+int _lmpn_div_qr(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m);
 
 int lmpn_div_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m);
 int lmpn_div_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
 int lmpn_div_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
-size_t lmpn_div_q_ws_size(size_t n, size_t m);
-size_t lmpn_div_r_ws_size(size_t n, size_t m);
-size_t lmpn_div_qr_ws_size(size_t n, size_t m);
-int lmpn_div_q_ws(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
-int lmpn_div_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
-int lmpn_div_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 
 int lmpn_cdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m);
 int lmpn_cdiv_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
 int lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
-size_t lmpn_cdiv_q_ws_size(size_t n, size_t m);
-size_t lmpn_cdiv_r_ws_size(size_t n, size_t m);
-size_t lmpn_cdiv_qr_ws_size(size_t n, size_t m);
-int lmpn_cdiv_q_ws(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
-int lmpn_cdiv_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
-int lmpn_cdiv_qr_ws(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 
 #define lmpn_tdiv_q lmpn_div_q
 #define lmpn_tdiv_r lmpn_div_r

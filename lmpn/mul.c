@@ -23,15 +23,21 @@ static size_t toom33_ws_size(size_t n) {
     return 10 * l + 9 + toom33_ws_size(l + 1);
 }
 
-static size_t toom44_ws_size(size_t n) {
-    size_t l;
-    if (n < MUL_TOOM44_THRESHOLD) return toom33_ws_size(n);
-    l = (n + 3) >> 2;
-    return 10 * l + 6 + toom44_ws_size(l + 1);
-}
-
 static size_t max_size(size_t a, size_t b) {
     return a > b ? a : b;
+}
+
+static size_t toom44_ws_size(size_t n, size_t m) {
+    size_t l, ha, hb, inner;
+    if (n < m) { size_t t = n; n = m; m = t; }
+    if (m < MUL_TOOM44_THRESHOLD) return toom33_ws_size(n);
+    l = (n + 3) >> 2;
+    ha = n - 3 * l;
+    hb = m - 3 * l;
+    inner = toom44_ws_size(l + 1, l + 1);
+    inner = max_size(inner, toom44_ws_size(l, l));
+    inner = max_size(inner, lmpn_mul_ws_size(ha, hb));
+    return 10 * l + 6 + inner;
 }
 
 static size_t toom32_ws_size(size_t n, size_t m) {
@@ -65,7 +71,7 @@ static size_t ntt_ws_size(size_t n, size_t m) {
 }
 
 size_t lmpn_mul_n_ws_size(size_t n) {
-    return n < MUL_NTT_THRESHOLD ? toom44_ws_size(n) : ntt_ws_size(n, n);
+    return n < MUL_NTT_THRESHOLD ? toom44_ws_size(n, n) : ntt_ws_size(n, n);
 }
 
 size_t lmpn_mul_ws_size(size_t n, size_t m) {
@@ -74,7 +80,7 @@ size_t lmpn_mul_ws_size(size_t n, size_t m) {
     if (n < MUL_TOOM22_THRESHOLD) return 0;
 
     if (n == m) {
-        return n < MUL_NTT_THRESHOLD ? toom44_ws_size(n) : ntt_ws_size(n, n);
+        return n < MUL_NTT_THRESHOLD ? toom44_ws_size(n, m) : ntt_ws_size(n, n);
     }
 
     /* 情况 1：m 很小，basecase 分块 */
@@ -113,7 +119,7 @@ size_t lmpn_mul_ws_size(size_t n, size_t m) {
             return toom32_ws_size(n, m);
         return toom42_ws_size(n, m);
     }
-    if (3 * n <= 4 * m - 12) return toom44_ws_size(n);
+    if (3 * n <= 4 * m - 12) return toom44_ws_size(n, m);
     if (2 * n < 3 * m || 4 * n < 7 * m)
         return toom32_ws_size(n, m);
     return toom42_ws_size(n, m);
@@ -604,8 +610,7 @@ static void toom44(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t
 
     /* --- v0, vinf --- */
     toom44(v0, a, l, b, l, scratch_out);
-    if (ha >= hb) toom44(vinf, a + 3 * l, ha, b + 3 * l, hb, scratch_out);
-    else          toom44(vinf, b + 3 * l, hb, a + 3 * l, ha, scratch_out);
+    lmpn_mul_ws(vinf, a + 3 * l, ha, b + 3 * l, hb, scratch_out);
 
     /* --- 插值 --- */
     flags = 0;
@@ -616,8 +621,7 @@ static void toom44(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t
 }
 
 /* ---------------- toom32 ---------------- */
-static void toom32(limb_t *c, const limb_t *a, size_t n,
-                   const limb_t *b, size_t m, limb_t *ws) {
+static void toom32(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
     size_t l, ha, hb, twor;
     limb_t *p1, *pm1, *q1, *qm1, *v1, *vm1, *vinf, *scratch_out;
     int sgn;
@@ -669,8 +673,7 @@ static void toom32(limb_t *c, const limb_t *a, size_t n,
 }
 
 /* ---------------- toom42 ---------------- */
-static void toom42(limb_t *c, const limb_t *a, size_t n,
-                   const limb_t *b, size_t m, limb_t *ws) {
+static void toom42(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
     size_t l, ha, hb, twor;
     limb_t *tmp, *p1, *pm1, *p2, *q1, *qm1, *q2;
     limb_t *vm1, *v2, *scratch_out;

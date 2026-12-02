@@ -3,8 +3,7 @@
 
 #define DIV_DC_THRESHOLD 200
 
-static int lmpn_divmod_3n_2n_ws(limb_t *q, limb_t *a, size_t n,
-                                const limb_t *b, size_t m, limb_t *ws);
+static void lmpn_divmod_3n_2n_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 
 static void lmpn_divmod_knuth(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m) {
     for (size_t i=n-1;i>=m;--i) {
@@ -32,7 +31,7 @@ static size_t lmpn_divmod_2n_n_ws_size(size_t n, size_t m) {
 
 static size_t lmpn_divmod_3n_2n_ws_size(size_t n, size_t m) {
     size_t k, division_ws, multiply_ws;
-    if (n - m < DIV_DC_THRESHOLD || n - m < m - (m >> 1)) return 0;
+    if (n - m < DIV_DC_THRESHOLD) return 0;
     k = n - m;
     division_ws = lmpn_divmod_2n_n_ws_size(2 * k, k);
     multiply_ws = m + lmpn_mul_ws_size(m - k, k);
@@ -55,12 +54,11 @@ static size_t lmpn_divmod_dc_ws_size(size_t n, size_t m) {
     return part > ws ? part : ws;
 }
 
-static int lmpn_divmod_2n_n_ws(limb_t *q, limb_t *a, size_t n,
-                               const limb_t *b, size_t m, limb_t *ws) {
+static void lmpn_divmod_2n_n_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
     //printf("%d %d\n", n, m);
     if (n-m < DIV_DC_THRESHOLD) {
         lmpn_divmod_knuth(q, a, n, b, m);
-        return 0;
+        return;
     }
     size_t lo = m>>1, hi = m-lo;
     assert(3*m/2 < n);
@@ -69,7 +67,7 @@ static int lmpn_divmod_2n_n_ws(limb_t *q, limb_t *a, size_t n,
     assert(hi >= lo);
     assert(b[m-1] >> (LIMB_WIDTH-1));
     assert(b[m-1] >= a[n-1]);
-    if (LMP_UNLIKELY(lmpn_divmod_3n_2n_ws(q+hi, a+hi, n-hi, b, m, ws))) return 1;
+    lmpn_divmod_3n_2n_ws(q+hi, a+hi, n-hi, b, m, ws);
     if (m & 1) {
         // i-m = hi-1, i=m+hi-1
         q[hi-1] = limb_div(a[m+hi-1], a[m+hi-2], b[m-1]);
@@ -80,14 +78,13 @@ static int lmpn_divmod_2n_n_ws(limb_t *q, limb_t *a, size_t n,
         }
         a[m+hi-1] -= borrow;
     }
-    return lmpn_divmod_3n_2n_ws(q, a, m+lo, b, m, ws);
+    lmpn_divmod_3n_2n_ws(q, a, m+lo, b, m, ws);
 }
 
-static int lmpn_divmod_3n_2n_ws(limb_t *q, limb_t *a, size_t n,
-                                const limb_t *b, size_t m, limb_t *ws) {
-    if (n-m < DIV_DC_THRESHOLD || n-m < m-(m>>1)) {
+static void lmpn_divmod_3n_2n_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+    if (n-m < DIV_DC_THRESHOLD) {
         lmpn_divmod_knuth(q, a, n, b, m);
-        return 0;
+        return;
     }
     size_t lo = m>>1, hi = m-lo;
     assert(m < n);
@@ -96,10 +93,10 @@ static int lmpn_divmod_3n_2n_ws(limb_t *q, limb_t *a, size_t n,
     assert((b[m-1] >> (LIMB_WIDTH-1)));
     assert(b[m-1] >= a[n-1]);
 
-    assert(lmpn_cmp(a+hi+lo, b+lo, hi) == -1);
+    assert(n - m < hi || lmpn_cmp(a + m, b + lo, hi) == -1);
     limb_t k = n-m; // n>=2*k = 2n-2m -> n - 2m <= 0, m >= k -> m>=n-m -> 2m>=n
     // n-m >= 2m-n -> 2n >= 3m -> n >= 1.5m
-    if (LMP_UNLIKELY(lmpn_divmod_2n_n_ws(q, a+n-2*k, 2*k, b+m-k, k, ws))) return 1;
+    lmpn_divmod_2n_n_ws(q, a+n-2*k, 2*k, b+m-k, k, ws);
     limb_t *d = ws;
     limb_t *mul_ws = ws + m;
     lmpn_mul_ws(d, b, m-k, q, n-m, mul_ws);
@@ -111,19 +108,16 @@ static int lmpn_divmod_3n_2n_ws(limb_t *q, limb_t *a, size_t n,
     }
 
     assert(lmpn_cmp(a, b, m) < 0);
-    return 0;
 }
 
-static int lmpn_divmod_dc_ws(limb_t *q, limb_t *a, size_t n,
-                             const limb_t *b, size_t m, limb_t *ws) {
+static void lmpn_divmod_dc_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
     while (n > 2*m) {
         n -= m;
-        if (LMP_UNLIKELY(lmpn_divmod_2n_n_ws(q+n-m, a+n-m, 2*m, b, m, ws))) return 1;
+        lmpn_divmod_2n_n_ws(q+n-m, a+n-m, 2*m, b, m, ws);
     }
-    if (n > 3*m/2) return lmpn_divmod_2n_n_ws(q, a, n, b, m, ws);
-    else if (n - m >= DIV_DC_THRESHOLD) return lmpn_divmod_3n_2n_ws(q, a, n, b, m, ws);
-    else if (n >= m) {lmpn_divmod_knuth(q, a, n, b, m); return 0;}
-    else return 0;
+    if (n > 3*m/2) lmpn_divmod_2n_n_ws(q, a, n, b, m, ws);
+    else if (n - m >= DIV_DC_THRESHOLD) lmpn_divmod_3n_2n_ws(q, a, n, b, m, ws);
+    else if (n >= m) lmpn_divmod_knuth(q, a, n, b, m);
 }
 
 size_t _lmpn_div_qr_ws_size(size_t n, size_t m) {
@@ -138,15 +132,14 @@ size_t _lmpn_div_r_ws_size(size_t n, size_t m) {
     return n - m + lmpn_divmod_dc_ws_size(n, m);
 }
 
-int _lmpn_div_qr_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b,
-                    size_t m, limb_t *ws) {
+void _lmpn_div_qr_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
     assert(n >= m && m >= 1);
     assert(b[m-1] >> (LIMB_WIDTH-1));
-    if (n-m < DIV_DC_THRESHOLD) {lmpn_divmod_knuth(q, a, n, b, m); return 0;}
-    else return lmpn_divmod_dc_ws(q, a, n, b, m, ws);
+    if (n-m < DIV_DC_THRESHOLD) lmpn_divmod_knuth(q, a, n, b, m);
+    else lmpn_divmod_dc_ws(q, a, n, b, m, ws);
 }
 
-int _lmpn_div_r_ws(limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
+void _lmpn_div_r_ws(limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
     assert(n >= m && m >= 1);
     assert(b[m-1] >> (LIMB_WIDTH-1));
     if (n-m < DIV_DC_THRESHOLD) {
@@ -155,10 +148,9 @@ int _lmpn_div_r_ws(limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) {
             while (borrow > a[i]) borrow -= lmpn_add_n(a+i-m, a+i-m, b, m);
             a[i] -= borrow;
         }
-        return 0;
     } else {
         limb_t *q = ws;
-        return lmpn_divmod_dc_ws(q, a, n, b, m, ws + (n - m));
+        lmpn_divmod_dc_ws(q, a, n, b, m, ws + (n - m));
     }
 }
 
@@ -166,16 +158,16 @@ int _lmpn_div_qr(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t ws_size = _lmpn_div_qr_ws_size(n, m);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
     if (LMP_UNLIKELY(ws_size && !ws)) return 1;
-    int ret = _lmpn_div_qr_ws(q, a, n, b, m, ws);
+    _lmpn_div_qr_ws(q, a, n, b, m, ws);
     free(ws);
-    return ret;
+    return 0;
 }
 
 int _lmpn_div_r(limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t ws_size = _lmpn_div_r_ws_size(n, m);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
     if (LMP_UNLIKELY(ws_size && !ws)) return 1;
-    int ret = _lmpn_div_r_ws(a, n, b, m, ws);
+    _lmpn_div_r_ws(a, n, b, m, ws);
     free(ws);
-    return ret;
+    return 0;
 }

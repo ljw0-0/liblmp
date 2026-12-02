@@ -215,8 +215,6 @@ int lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
 int lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m);
 int lmpn_sqr(limb_t *c, const limb_t *a, size_t n);
 
-#define lmpn_sqr(c, a, n) lmpn_mul_n(c, a, a, n)
-
 // NTT
 void lmpn_ntt_dit(limb_t *restrict a, size_t n, limb_t p, const limb_t *restrict wki);
 void lmpn_ntt_dif(limb_t *restrict a, size_t n, limb_t p, const limb_t *restrict wk);

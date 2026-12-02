@@ -841,6 +841,257 @@ static void ntt(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m,
 
 /* -------- Square -------- */
 
+static void sqr_basecase(limb_t *c, const limb_t *a, size_t n) {
+    basecase(c, a, n, a, n);
+}
+
+static size_t sqr_toom22_ws_size(size_t n) {
+    size_t l, inner;
+    if (n < SQR_TOOM22_THRESHOLD) return 0;
+    l = n - (n >> 1);
+    inner = lmpn_sqr_ws_size(l + 1);
+    inner = max_size(inner, lmpn_sqr_ws_size(l));
+    inner = max_size(inner, lmpn_sqr_ws_size(n - l));
+    return 4 * l + 4 + inner;
+}
+
+static size_t sqr_toom33_ws_size(size_t n) {
+    size_t l, ha, inner;
+    if (n < SQR_TOOM33_THRESHOLD) return sqr_toom22_ws_size(n);
+    l = (n + 2) / 3;
+    ha = n - 2 * l;
+    inner = lmpn_sqr_ws_size(l + 1);
+    inner = max_size(inner, lmpn_sqr_ws_size(l));
+    inner = max_size(inner, lmpn_sqr_ws_size(ha));
+    return 7 * l + 6 + inner;
+}
+
+static size_t sqr_toom44_ws_size(size_t n) {
+    size_t l, ha, inner;
+    if (n < SQR_TOOM44_THRESHOLD) return sqr_toom33_ws_size(n);
+    l = (n + 3) >> 2;
+    ha = n - 3 * l;
+    inner = lmpn_sqr_ws_size(l + 1);
+    inner = max_size(inner, lmpn_sqr_ws_size(l));
+    inner = max_size(inner, lmpn_sqr_ws_size(ha));
+    return 10 * l + 6 + inner;
+}
+
+static size_t sqr_ntt_ws_size(size_t n) {
+    size_t L = 1;
+    while (L < 2 * n) L <<= 1;
+    return 3 * L;
+}
+
+size_t lmpn_sqr_ws_size(size_t n) {
+    if (n < SQR_TOOM22_THRESHOLD) return 0;
+    if (n < SQR_TOOM33_THRESHOLD) return sqr_toom22_ws_size(n);
+    if (n < SQR_TOOM44_THRESHOLD) return sqr_toom33_ws_size(n);
+    if (n < SQR_NTT_THRESHOLD) return sqr_toom44_ws_size(n);
+    return sqr_ntt_ws_size(n);
+}
+
+static void sqr_toom22(limb_t *c, const limb_t *a, size_t n, limb_t *ws) {
+    size_t l, ha, cn, pn;
+    limb_t *a0pa1, *pmul, *scratch;
+
+    if (n < SQR_TOOM22_THRESHOLD) {
+        sqr_basecase(c, a, n);
+        return;
+    }
+
+    l = n - (n >> 1);
+    ha = n - l;
+    a0pa1 = ws;
+    pmul = ws + 2 * (l + 1);
+    scratch = ws + 4 * l + 4;
+
+    a0pa1[l] = lmpn_add(a0pa1, a, l, a + l, ha);
+    lmpn_sqr_ws(pmul, a0pa1, l + 1, scratch);
+    lmpn_sqr_ws(c, a, l, scratch);
+    lmpn_sqr_ws(c + 2 * l, a + l, ha, scratch);
+
+    lmpn_sub(pmul, pmul, 2 * l + 2, c, 2 * l);
+    lmpn_sub(pmul, pmul, 2 * l + 2, c + 2 * l, 2 * ha);
+
+    cn = n + n - l;
+    pn = 2 * l + 2;
+    if (cn < pn) {
+        for (size_t i = cn; i < pn; ++i) assert(pmul[i] == 0);
+        pn = cn;
+    }
+    lmpn_add(c + l, c + l, cn, pmul, pn);
+}
+
+static void sqr_toom33(limb_t *c, const limb_t *a, size_t n, limb_t *ws) {
+    size_t l, ha, twor;
+    limb_t *p1, *pm1, *p2, *vm1, *v2, *scratch;
+    limb_t vinf0, vinf1;
+
+    if (n < SQR_TOOM33_THRESHOLD) {
+        sqr_toom22(c, a, n, ws);
+        return;
+    }
+
+    l = (n + 2) / 3;
+    ha = n - 2 * l;
+    twor = 2 * ha;
+
+    limb_t *vinf = c + 4 * l;
+
+    p1 = ws;
+    pm1 = p1 + (l + 1);
+    p2 = pm1 + (l + 1);
+    vm1 = p2 + (l + 1);
+    v2 = vm1 + (2 * l + 1);
+    scratch = v2 + (2 * l + 2);
+
+    pm1[l] = lmpn_add(pm1, a, l, a + 2 * l, ha);
+    lmpn_add(p1, pm1, l + 1, a + l, l);
+    if (lmpn_sub(pm1, pm1, l + 1, a + l, l))
+        lmpn_neg(pm1, pm1, l + 1);
+
+    p2[l] = lmpn_addlsh1_n(p2, a, a + l, l);
+    lmpn_addlsh2(p2, p2, l + 1, a + 2 * l, ha);
+
+    lmpn_sqr_ws(c, a, l, scratch);
+    lmpn_sqr_ws(vm1, pm1, l + 1, scratch);
+    lmpn_sqr_ws(v2, p2, l + 1, scratch);
+    lmpn_sqr_ws(vinf, a + 2 * l, ha, scratch);
+
+    vinf0 = vinf[0];
+    vinf1 = vinf[1];
+    lmpn_sqr_ws(c + 2 * l, p1, l + 1, scratch);
+    vinf[1] = vinf1;
+    interpolate_5pts(c, v2, vm1, l, twor, 0, vinf0);
+}
+
+static void sqr_toom44(limb_t *c, const limb_t *a, size_t n, limb_t *ws) {
+    size_t l, ha, twor;
+    limb_t *v0, *v1, *vinf;
+    limb_t *v2, *vm2, *vh, *vm1, *tp, *scratch;
+    limb_t *apx, *amx;
+
+    if (n < SQR_TOOM44_THRESHOLD) {
+        sqr_toom33(c, a, n, ws);
+        return;
+    }
+
+    l = (n + 3) >> 2;
+    ha = n - 3 * l;
+    twor = 2 * ha;
+
+    v0 = c;
+    v1 = c + 2 * l;
+    vinf = c + 6 * l;
+
+    v2 = ws;
+    vm2 = v2 + (2 * l + 1);
+    vh = vm2 + (2 * l + 1);
+    vm1 = vh + (2 * l + 1);
+    tp = vm1 + (2 * l + 1);
+    scratch = tp + (2 * l + 2);
+
+    apx = c;
+    amx = c + l + 1;
+
+    toom_eval_dgr3_pm2(apx, amx, a, l, ha, tp);
+    lmpn_sqr_ws(v2, apx, l + 1, scratch);
+    lmpn_sqr_ws(vm2, amx, l + 1, scratch);
+
+    {
+        limb_t cy = lmpn_addlsh1_n(apx, a + l, a, l);
+        cy = 2 * cy + lmpn_addlsh1_n(apx, a + 2 * l, apx, l);
+        if (ha < l) {
+            limb_t cy2 = lmpn_addlsh1_n(apx, a + 3 * l, apx, ha);
+            apx[l] = 2 * cy + lmpn_lshift(apx + ha, apx + ha, l - ha, 1);
+            lmpn_add_1(apx + ha, apx + ha, l + 1 - ha, cy2);
+        } else {
+            apx[l] = 2 * cy + lmpn_addlsh1_n(apx, a + 3 * l, apx, l);
+        }
+    }
+    lmpn_sqr_ws(vh, apx, l + 1, scratch);
+
+    toom_eval_dgr3_pm1(apx, amx, a, l, ha, tp);
+    vm1[2 * l] = 0;
+    lmpn_sqr_ws(vm1, amx, l + 1, scratch);
+    lmpn_sqr_ws(v1, apx, l + 1, scratch);
+
+    lmpn_sqr_ws(v0, a, l, scratch);
+    lmpn_sqr_ws(vinf, a + 3 * l, ha, scratch);
+    interpolate_7pts(c, l, 0, vm2, vm1, v2, vh, twor, tp);
+}
+
+static void sqr_ntt(limb_t *c, const limb_t *a, size_t n, limb_t *ws) {
+    size_t l = 2 * n, L = 1, j;
+    int k = 0;
+    const lmpn_ntt_prime_t *ps;
+    limb_t *A[3];
+    limb_t p1, p2, p3, i12, i13, i23, i12s, i13s, i23s;
+    limb_t p12[2], tmp[3];
+
+    while (L < l) {
+        L <<= 1;
+        ++k;
+    }
+    assert(k >= LMPN_NTT_START);
+    ps = lmpn_ntt_primes[k - LMPN_NTT_START];
+    A[0] = ws;
+    A[1] = ws + L;
+    A[2] = ws + 2 * L;
+
+    for (int i = 0; i < 3; ++i) {
+        limb_t p = ps[i].p;
+        for (j = 0; j < n; ++j) A[i][j] = a[j] % p;
+        memset(A[i] + n, 0, (L - n) * sizeof(limb_t));
+        lmpn_ntt_dif(A[i], L, p, ps[i].wk);
+        for (j = 0; j < L; ++j) A[i][j] = limb_mulm(A[i][j], A[i][j], p);
+        lmpn_ntt_dit(A[i], L, p, ps[i].wki);
+    }
+
+    p1 = ps[0].p;
+    p2 = ps[1].p;
+    p3 = ps[2].p;
+    i12 = limb_invm_p(p1, p2);
+    i13 = limb_invm_p(p1, p3);
+    i23 = limb_invm_p(p2, p3);
+    i12s = limb_div(i12, 0, p2);
+    i13s = limb_div(i13, 0, p3);
+    i23s = limb_div(i23, 0, p3);
+    limb_mul(p12 + 1, p12, p1, p2);
+    tmp[0] = tmp[1] = tmp[2] = 0;
+
+    #define eval_sqr_c(cc, a1, a2, a3) do { \
+        limb_t a2ma1 = ((a2) < (a1)) ? ((a2) - (a1) + p2) : ((a2) - (a1)); \
+        limb_t a3ma1 = ((a3) < (a1)) ? ((a3) - (a1) + p3) : ((a3) - (a1)); \
+        limb_t x2 = a2ma1 * i12 - limb_mul_hi(a2ma1, i12s) * p2; \
+        limb_t help, x3; \
+        if (x2 >= p2) x2 -= p2; \
+        help = a3ma1 * i13 - limb_mul_hi(a3ma1, i13s) * p3; \
+        if (help >= x2) help -= x2; \
+        else help += p3 - x2; \
+        x3 = help * i23 - limb_mul_hi(help, i23s) * p3; \
+        if (x3 >= p3) x3 -= p3; \
+        limb_mul((cc) + 1, (cc), x2, p1); \
+        (cc)[2] = lmpn_addmul_1((cc), p12, 2, x3); \
+        lmpn_add_1((cc), (cc), 3, a1); \
+    } while (0)
+
+    eval_sqr_c(c, A[0][0], A[1][0], A[2][0]);
+    for (j = 1; j + 2 < l; ++j) {
+        eval_sqr_c(tmp, A[0][j], A[1][j], A[2][j]);
+        c[j + 2] = tmp[2] + lmpn_add_n(c + j, c + j, tmp, 2);
+    }
+    eval_sqr_c(tmp, A[0][l - 2], A[1][l - 2], A[2][l - 2]);
+    assert(tmp[2] == 0);
+    lmpn_add_n(c + l - 2, c + l - 2, tmp, 2);
+    eval_sqr_c(tmp, A[0][l - 1], A[1][l - 1], A[2][l - 1]);
+    assert(tmp[1] == 0 && tmp[2] == 0);
+    c[l - 1] += tmp[0];
+
+    #undef eval_sqr_c
+}
+
 /* --------- API ---------- */
 
 void lmpn_mul_n_ws(limb_t *c, const limb_t *a, const limb_t *b, size_t n, limb_t *ws) {
@@ -973,6 +1224,20 @@ void lmpn_mul_ws(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m
     }
 }
 
+void lmpn_sqr_ws(limb_t *c, const limb_t *a, size_t n, limb_t *ws) {
+    if (n < SQR_TOOM22_THRESHOLD) {
+        sqr_basecase(c, a, n);
+    } else if (n < SQR_TOOM33_THRESHOLD) {
+        sqr_toom22(c, a, n, ws);
+    } else if (n < SQR_TOOM44_THRESHOLD) {
+        sqr_toom33(c, a, n, ws);
+    } else if (n < SQR_NTT_THRESHOLD) {
+        sqr_toom44(c, a, n, ws);
+    } else {
+        sqr_ntt(c, a, n, ws);
+    }
+}
+
 int lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n) {
     size_t sz = lmpn_mul_n_ws_size(n);
     limb_t *ws = NULL;
@@ -993,6 +1258,15 @@ int lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
         if (LMP_UNLIKELY(!sz)) return 1;
     }
     lmpn_mul_ws(c, a, n, b, m, ws);
+    free(ws);
+    return 0;
+}
+
+int lmpn_sqr(limb_t *c, const limb_t *a, size_t n) {
+    size_t sz = lmpn_sqr_ws_size(n);
+    limb_t *ws = sz ? lmpn_alloc(sz) : NULL;
+    if (LMP_UNLIKELY(sz && !ws)) return 1;
+    lmpn_sqr_ws(c, a, n, ws);
     free(ws);
     return 0;
 }

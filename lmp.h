@@ -331,8 +331,8 @@ typedef const lmpz *lmpz_srcptr;
 void lmpz_init(lmpz_t z);
 void lmpz_clear(lmpz_t z);
 
-extern void lmpz_inits(lmpz_ptr, ...);
-extern void lmpz_clears(lmpz_ptr, ...);
+void lmpz_inits(lmpz_ptr z, ...);
+void lmpz_clears(lmpz_ptr z, ...);
 
 int lmpz_reserve(lmpz_t z, size_t n);
 int lmpz_init_reserve(lmpz_t z, size_t n);

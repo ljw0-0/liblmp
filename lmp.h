@@ -454,6 +454,8 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
 
 int lmpz_addmul_ui(lmpz_t z, const lmpz_t a, limb_t b);
 int lmpz_submul_ui(lmpz_t z, const lmpz_t a, limb_t b);
+int lmpz_addmul_si(lmpz_t z, const lmpz_t a, slimb_t b);
+int lmpz_submul_si(lmpz_t z, const lmpz_t a, slimb_t b);
 
 int _lmpz_mul_mpn_ui(lmpz_t z, size_t sign_bit, limb_t *ap, size_t an, limb_t b);
 int _lmpz_mul_mpn_mpn(lmpz_t z, size_t sign_bit, limb_t *ap, size_t an, limb_t *bp, size_t bn);

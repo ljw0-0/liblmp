@@ -1,15 +1,16 @@
 #include "lmp.h"
+#include "impl.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <inttypes.h>
 
 char *lmpz_get_str(char *str, int base, const lmpz_t z) {
-    if (LMP_UNLIKELY(base >= 63 || base < -36 || base == -1 || base == 0 || base == 1)) return NULL;
+    if (unlikely(base >= 63 || base < -36 || base == -1 || base == 0 || base == 1)) return NULL;
     char is_alloc, *d; // 用作 bool
     if (!str) {
         size_t len = lmpz_sizeinbase(z, base) + 1 + !!(z->size & LMPZ_SIGN_BIT);
         str = malloc(len);
-        if (LMP_UNLIKELY(!str)) return NULL;
+        if (unlikely(!str)) return NULL;
         is_alloc = 1;
     } else is_alloc = 0;
     d = str;

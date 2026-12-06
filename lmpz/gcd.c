@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 #include <string.h>
 
 int lmpz_gcd(lmpz_t g, const lmpz_t a, const lmpz_t b) {
@@ -9,11 +10,11 @@ int lmpz_gcd(lmpz_t g, const lmpz_t a, const lmpz_t b) {
     else {
         size_t an = lmpz_size(a), bn = lmpz_size(b), gn;
         limb_t *ap, *bp;
-        if (LMP_UNLIKELY(!(ap = lmpn_alloc(an)))) return LMP_ENOMEM;
-        if (LMP_UNLIKELY(!(bp = lmpn_alloc(bn)))) goto cleanup;
+        if (unlikely(!(ap = lmpn_alloc(an)))) return LMP_ENOMEM;
+        if (unlikely(!(bp = lmpn_alloc(bn)))) goto cleanup;
         memcpy(ap, lmpz_getptr(a), an * sizeof(limb_t));
         memcpy(bp, lmpz_getptr(b), bn * sizeof(limb_t));
-        if (LMP_UNLIKELY(an >= bn ? (lmpz_reserve(g, an) || !(gn = lmpn_gcd(lmpz_getptr(g), ap, an, bp, bn))) : (lmpz_reserve(g, bn) || !(gn = lmpn_gcd(lmpz_getptr(g), bp, bn, ap, an))))) {
+        if (unlikely(an >= bn ? (lmpz_reserve(g, an) || !(gn = lmpn_gcd(lmpz_getptr(g), ap, an, bp, bn))) : (lmpz_reserve(g, bn) || !(gn = lmpn_gcd(lmpz_getptr(g), bp, bn, ap, an))))) {
             free(bp);
             cleanup:
             free(ap);

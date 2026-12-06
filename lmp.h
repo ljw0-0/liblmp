@@ -298,8 +298,8 @@ typedef const lmpz *lmpz_srcptr;
 void lmpz_init(lmpz_t z);
 void lmpz_clear(lmpz_t z);
 
-void lmpz_inits(lmpz_ptr z, ...);
-void lmpz_clears(lmpz_ptr z, ...);
+void lmpz_inits(lmpz_t z, ...);
+void lmpz_clears(lmpz_t z, ...);
 
 int lmpz_reserve(lmpz_t z, size_t n);
 int lmpz_init_reserve(lmpz_t z, size_t n);
@@ -530,8 +530,6 @@ int _lmpq_add(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz
 int _lmpq_sub(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
 int _lmpq_mul(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
 int _lmpq_div(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
-int _lmpq_aors_ui(lmpq_t r, const lmpq_t a, limb_t b, size_t sign_bit);
-int _lmpq_aors_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b, size_t sign_bit);
 
 int lmpq_add(lmpq_t r, const lmpq_t a, const lmpq_t b);
 int lmpq_sub(lmpq_t r, const lmpq_t a, const lmpq_t b);

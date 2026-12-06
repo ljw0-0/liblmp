@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 
 int _lmpz_aors_mpn(lmpz_t z, const lmpz_t a, const limb_t *bp, size_t bn, size_t sign_bit) {
     if (lmpz_sign_bit(a) ^ sign_bit) {
@@ -12,7 +13,7 @@ int _lmpz_aors_mpn(lmpz_t z, const lmpz_t a, const limb_t *bp, size_t bn, size_t
         if (lmpz_size(a) > bn) return _lmpz_sub_mpn_mpn(z, lmpz_sign_bit(a), lmpz_limbs(a), lmpz_size(a), bp, bn);
         if (lmpz_size(a) < bn) return _lmpz_sub_mpn_mpn(z, sign_bit, bp, bn, lmpz_limbs(a), lmpz_size(a));
         int r = lmpz_reserve(z, lmpz_size(a));
-        if (LMP_UNLIKELY(r)) return r;
+        if (unlikely(r)) return r;
         int borrow = lmpn_sub_n(lmpz_getptr(z), lmpz_getptr(a), bp, bn);
         size_t result_sign = borrow ? sign_bit : lmpz_sign_bit(a);
         if (borrow) lmpn_neg(lmpz_getptr(z), lmpz_getptr(z), bn);

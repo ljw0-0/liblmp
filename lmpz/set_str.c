@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 #include <ctype.h>
 #include <string.h>
 
@@ -7,7 +8,7 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
     size_t len, j = 0, size, sgn = 0;
     unsigned char *tmp;
 
-    if (LMP_UNLIKELY(base > 62 || base == 1 || base < 0)) return LMP_EBASE;
+    if (unlikely(base > 62 || base == 1 || base < 0)) return LMP_EBASE;
     while (isspace(*str)) ++str;
     if (*str == '\0') {
         zero:
@@ -18,7 +19,7 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
         sgn = LMPZ_SIGN_BIT;
         ++str;
     } else if (*str == '+') ++str;
-    if (LMP_UNLIKELY(!isalnum(*str))) return LMP_EPARSE;
+    if (unlikely(!isalnum(*str))) return LMP_EPARSE;
     if (*str == '\0') goto zero;
     if (base == 0) {
         if (*str == '0') {
@@ -38,14 +39,14 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
     }
     if (*str == '\0') goto zero;
     while (isspace(*str)) ++str;
-    if (LMP_UNLIKELY(*str == '_')) return LMP_EPARSE;
+    if (unlikely(*str == '_')) return LMP_EPARSE;
     len = strlen(str);
     while (len && isspace((unsigned char)str[len - 1])) --len;
     if (!len) goto zero;
-    if (LMP_UNLIKELY(*str == '_')) return LMP_EPARSE;
+    if (unlikely(*str == '_')) return LMP_EPARSE;
 
     tmp = malloc(len);
-    if (LMP_UNLIKELY(!tmp)) return LMP_ENOMEM;
+    if (unlikely(!tmp)) return LMP_ENOMEM;
 
     do {
         char c = *str;
@@ -54,7 +55,7 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
         if (c == '_' || isspace(c)) continue;
         switch (c) {
             #define CASE(x, y) case x: val = y; break;
-            case '0': if (LMP_LIKELY(j)) {val=0; break;} else goto end;
+            case '0': if (likely(j)) {val=0; break;} else goto end;
             CASE('1', 1)
             CASE('2', 2)
             CASE('3', 3)
@@ -134,7 +135,7 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
     */
 
     ret = lmpz_reserve(z, lmpn_limbs_for_digits(j, base)+1);
-    if (LMP_UNLIKELY(ret)) {
+    if (unlikely(ret)) {
         free(tmp);
         return ret;
     }
@@ -142,7 +143,7 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
     size = lmpn_set_str(lmpz_limbs(z), tmp, j, base);
     free(tmp);
 
-    if (LMP_UNLIKELY(!size)) return LMP_ENOMEM;
+    if (unlikely(!size)) return LMP_ENOMEM;
 
     z->size = size | sgn;
 

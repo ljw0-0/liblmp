@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 
 int lmpz_addmul_ui(lmpz_t z, const lmpz_t a, limb_t b) {
     size_t an = lmpz_size(a);
@@ -16,7 +17,7 @@ int lmpz_addmul_ui(lmpz_t z, const lmpz_t a, limb_t b) {
                 ++n;
             }
             int r = lmpz_reserve(z, n);
-            if (LMP_UNLIKELY(r)) return r;
+            if (unlikely(r)) return r;
         }
         return _lmpz_aors_mpn(z, z, product, bn, sign_bit);
     }

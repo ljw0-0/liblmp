@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 
 int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sign_bit) {
     if (!an || !b) return 0;
@@ -14,7 +15,7 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
 
     if (zn <= 1) {
         int r = lmpz_reserve(z, an + 1);
-        if (LMP_UNLIKELY(r)) return r;
+        if (unlikely(r)) return r;
 
         limb_t *zp = lmpz_getptr(z);
         if (ap_is_z && zn == 1) ap = &ap_value;
@@ -41,7 +42,7 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
         size_t n = zn > an ? zn : an;
         if (n >= LMPN_MAX_LEN) return LMP_EOVERFLOW;
         int r = lmpz_reserve(z, n + 1);
-        if (LMP_UNLIKELY(r)) return r;
+        if (unlikely(r)) return r;
 
         limb_t *zp = lmpz_getptr(z);
         if (ap_is_z) ap = zp;
@@ -66,7 +67,7 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
 
     size_t n = zn > an + 1 ? zn : an + 1;
     int r = lmpz_reserve(z, n);
-    if (LMP_UNLIKELY(r)) return r;
+    if (unlikely(r)) return r;
 
     limb_t *zp = lmpz_getptr(z);
     if (ap_is_z) ap = zp;

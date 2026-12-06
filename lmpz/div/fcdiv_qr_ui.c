@@ -1,7 +1,8 @@
 #include "lmp.h"
+#include "impl.h"
 
 static limb_t lmpz_fcdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b, size_t sign_bit) {
-    if (LMP_UNLIKELY(!b)) return (limb_t)(-1);
+    if (unlikely(!b)) return (limb_t)(-1);
     if (lmpz_is_zero(a)) {
         lmpz_zero(q);
         return 0;
@@ -16,7 +17,7 @@ static limb_t lmpz_fcdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b, size_t sign_b
         lmpz_set_signed_ui(q, (ui-1)/b+1, lmpz_sign_bit(a));
         return r ? b-r : 0;
     }
-    if (LMP_UNLIKELY(lmpz_reserve(q, lmpz_size(a)))) return (limb_t)(-1);
+    if (unlikely(lmpz_reserve(q, lmpz_size(a)))) return (limb_t)(-1);
     limb_t r = lmpn_div_qr_1(lmpz_getptr(q), lmpz_getptr(a), lmpz_size(a), b);
     if ((lmpz_sign_bit(a) ^ sign_bit) && r) {
         lmpn_add_1(lmpz_getptr(q), lmpz_getptr(q), lmpz_size(a), 1);

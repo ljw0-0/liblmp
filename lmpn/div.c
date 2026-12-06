@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 #include <assert.h>
 #include <string.h>
 
@@ -137,7 +138,7 @@ void lmpn_cdiv_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_
 static int generic_alloc(limb_t *q, limb_t *r, int cdiv, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t ws_size = div_generic_ws_size(n, m, q != NULL);
     limb_t *ws = lmpn_alloc(ws_size);
-    if (LMP_UNLIKELY(!ws)) return 1;
+    if (unlikely(!ws)) return 1;
     generic_ws(q, r, cdiv, a, n, b, m, ws);
     free(ws);
     return 0;

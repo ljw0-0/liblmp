@@ -1,0 +1,29 @@
+#ifndef LMP_IMPL_H
+#define LMP_IMPL_H
+#include <stdint.h>
+
+#if __STDC_VERSION__ < 202311L
+# if SIZE_MAX == 0xFFFFFFFFFFFFFFFF
+#  define SIZE_WIDTH 64
+# elif SIZE_MAX == 0xFFFFFFFF
+#  define SIZE_WIDTH 32
+# elif SIZE_MAX == 0xFFFF
+#  define SIZE_WIDTH 16
+# else
+#  error "Unsupported type size_t."
+# endif
+#else
+# include <limits.h>
+#endif
+
+#define log2n(n) ((n) >= 2) + ((n) >= 4) + ((n) >= 8) + ((n) >= 16) + ((n) >= 32) + ((n) >= 64) + ((n) >= 128) + ((n) >= 256)
+
+#if defined(__GNUC__) || defined(__clang__)
+# define likely(x)   __builtin_expect(!!(x), 1)
+# define unlikely(x) __builtin_expect(!!(x), 0)
+#else
+# define likely(x)   (x)
+# define unlikely(x) (x)
+#endif
+
+#endif /*LMP_IMPL_H*/

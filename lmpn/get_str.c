@@ -76,10 +76,10 @@ static size_t _lmpn_get_str_dc(unsigned char *str, const limb_t *a, size_t n, in
     while (rn > 0 && r[rn-1] == 0) --rn;
 
     size_t qlen = _lmpn_get_str_dc(str, q, qn, base, pow + 1, k_half, pad, child_ws);
-    if (LMP_UNLIKELY(!qlen)) return 0;
+    if (unlikely(!qlen)) return 0;
 
     size_t rlen = _lmpn_get_str_dc(str + qlen, r, rn, base, pow + 1, k_half, 1, child_ws);
-    if (LMP_UNLIKELY(!rlen)) return 0;
+    if (unlikely(!rlen)) return 0;
 
     return qlen + rlen;
 }
@@ -221,7 +221,7 @@ size_t lmpn_get_str_ws(unsigned char *str, const limb_t *a, size_t n, int base, 
 size_t lmpn_get_str(unsigned char *str, const limb_t *a, size_t n, int base) {
     size_t ws_size = lmpn_get_str_ws_size(n, base);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (LMP_UNLIKELY(ws_size && !ws)) return 0;
+    if (unlikely(ws_size && !ws)) return 0;
     size_t len = lmpn_get_str_ws(str, a, n, base, ws);
     free(ws);
     return len;

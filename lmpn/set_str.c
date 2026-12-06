@@ -132,7 +132,7 @@ size_t lmpn_set_str_ws(limb_t *a, const unsigned char *str, size_t str_len, int 
 size_t lmpn_set_str(limb_t *a, const unsigned char *str, size_t str_len, int base) {
     size_t ws_size = lmpn_set_str_ws_size(str_len, base);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (LMP_UNLIKELY(ws_size && !ws)) return 0;
+    if (unlikely(ws_size && !ws)) return 0;
     size_t n = lmpn_set_str_ws(a, str, str_len, base, ws);
     free(ws);
     return n;

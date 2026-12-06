@@ -91,8 +91,10 @@ static size_t lehmer(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, limb_t
                 *g = lmpn_gcd_1(b, m, a[0]);
                 return 1;
             }
+            #define swap(x, y, type) {type tmp##x##y = x; x = y; y = tmp##x##y;}
             swap(n, m, size_t)
             swap(a, b, limb_t*)
+            #undef swap
         }
         assert(n == m);
         x=a[n-1]; y=b[m-1];
@@ -187,7 +189,7 @@ size_t lmpn_gcd_ws(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, limb_t *
 size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
     size_t ws_size = lmpn_gcd_ws_size(n, m);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (LMP_UNLIKELY(ws_size && !ws)) return 0;
+    if (unlikely(ws_size && !ws)) return 0;
     size_t gn = lmpn_gcd_ws(g, a, n, b, m, ws);
     free(ws);
     return gn;

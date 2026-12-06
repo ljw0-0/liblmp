@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 #include <assert.h>
 #include <string.h>
 
@@ -1237,7 +1238,7 @@ int lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n) {
     limb_t *ws = NULL;
     if (sz) {
         ws = lmpn_alloc(sz);
-        if (LMP_UNLIKELY(!sz)) return 1;
+        if (unlikely(!sz)) return 1;
     }
     lmpn_mul_n_ws(c, a, b, n, ws);
     free(ws);
@@ -1249,7 +1250,7 @@ int lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     limb_t *ws = NULL;
     if (sz) {
         ws = lmpn_alloc(sz);
-        if (LMP_UNLIKELY(!sz)) return 1;
+        if (unlikely(!sz)) return 1;
     }
     lmpn_mul_ws(c, a, n, b, m, ws);
     free(ws);
@@ -1259,7 +1260,7 @@ int lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
 int lmpn_sqr(limb_t *c, const limb_t *a, size_t n) {
     size_t sz = lmpn_sqr_ws_size(n);
     limb_t *ws = sz ? lmpn_alloc(sz) : NULL;
-    if (LMP_UNLIKELY(sz && !ws)) return 1;
+    if (unlikely(sz && !ws)) return 1;
     lmpn_sqr_ws(c, a, n, ws);
     free(ws);
     return 0;

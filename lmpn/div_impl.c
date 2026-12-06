@@ -1,4 +1,5 @@
 #include "lmp.h"
+#include "impl.h"
 #include <assert.h>
 #include <string.h>
 
@@ -158,7 +159,7 @@ void _lmpn_div_r_ws(limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws) 
 int _lmpn_div_qr(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t ws_size = _lmpn_div_qr_ws_size(n, m);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (LMP_UNLIKELY(ws_size && !ws)) return 1;
+    if (unlikely(ws_size && !ws)) return 1;
     _lmpn_div_qr_ws(q, a, n, b, m, ws);
     free(ws);
     return 0;
@@ -167,7 +168,7 @@ int _lmpn_div_qr(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m) {
 int _lmpn_div_r(limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t ws_size = _lmpn_div_r_ws_size(n, m);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (LMP_UNLIKELY(ws_size && !ws)) return 1;
+    if (unlikely(ws_size && !ws)) return 1;
     _lmpn_div_r_ws(a, n, b, m, ws);
     free(ws);
     return 0;

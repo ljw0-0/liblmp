@@ -11,34 +11,6 @@
 extern "C" {
 #endif
 
-/* ------ MACROS ------ */
-
-#if defined(__GNUC__) || defined(__clang__)
-# define LMP_INLINE      static inline __attribute__((always_inline))
-# define LMP_FLATTEN     __attribute__((flatten))
-# define LMP_LIKELY(x)   __builtin_expect(!!(x), 1)
-# define LMP_UNLIKELY(x) __builtin_expect(!!(x), 0)
-# define LMP_PURE        __attribute__((pure))
-# define LMP_CONST       __attribute__((const))
-# define LMP_NORETURN    __attribute__((noreturn))
-#elif defined(_MSC_VER)
-# define LMP_INLINE      static __forceinline
-# define LMP_FLATTEN
-# define LMP_LIKELY(x)   (x)
-# define LMP_UNLIKELY(x) (x)
-# define LMP_PURE
-# define LMP_CONST
-# define LMP_NORETURN
-#else
-# define LMP_INLINE      static inline
-# define LMP_FLATTEN
-# define LMP_LIKELY(x)   (x)
-# define LMP_UNLIKELY(x) (x)
-# define LMP_PURE
-# define LMP_CONST
-# define LMP_NORETURN
-#endif
-
 /* ------ ERRNO ------ */
 
 #define LMP_ENOMEM     1
@@ -145,13 +117,8 @@ extern const size_t lmpn_ntt_prime_count;
 
 #define LMPN_MAX_LEN (SIZE_MAX / sizeof(limb_t))
 
-LMP_INLINE limb_t *lmpn_alloc(size_t sz) {
-    return malloc(sz*sizeof(limb_t));
-}
-
-LMP_INLINE limb_t *lmpn_realloc(limb_t *p, size_t sz) {
-    return realloc(p, sz*sizeof(limb_t));
-}
+#define lmpn_alloc(sz)      ((limb_t*)malloc((sz)*sizeof(limb_t)))
+#define lmpn_realloc(p, sz) ((limb_t*)realloc(p, (sz)*sizeof(limb_t)))
 
 // normalize
 

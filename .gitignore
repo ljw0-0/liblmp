@@ -5,6 +5,9 @@ main
 main.exe
 main.out
 
+# nano
+*.swp
+
 # Prerequisites
 *.d
 

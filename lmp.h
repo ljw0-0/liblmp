@@ -526,8 +526,10 @@ int lmpq_cmp_ui(const lmpq_t a, limb_t b);
 
 int lmpq_neg(lmpq_t q, const lmpq_t a);
 
-int _lmpq_add(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
-int _lmpq_sub(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
+int _lmpq_aors(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq, size_t sign_bit);
+#define _lmpq_add(rp, rq, ap, aq, bp, bq)  _lmpq_aors(rp, rq, ap, aq, bp, bq, 0)
+#define _lmpq_sub(rp, rq, ap, aq, bp, bq)  _lmpq_aors(rp, rq, ap, aq, bp, bq, LMPZ_SIGN_BIT)
+
 int _lmpq_mul(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
 int _lmpq_div(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
 

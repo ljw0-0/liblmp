@@ -445,6 +445,8 @@ int _lmpz_mul_mpn(lmpz_t z, const lmpz_t a, limb_t *bp, size_t bn, size_t sign_b
 int lmpz_mul(lmpz_t z, const lmpz_t a, const lmpz_t b);
 int lmpz_mul_si(lmpz_t z, const lmpz_t a, slimb_t b);
 
+int lmpz_sqr(lmpz_t z, const lmpz_t a);
+
 limb_t lmpz_tdiv_r_ui(const lmpz_t a, limb_t b);
 limb_t lmpz_fdiv_r_ui(const lmpz_t a, limb_t b);
 limb_t lmpz_cdiv_r_ui(const lmpz_t a, limb_t b);

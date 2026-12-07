@@ -1235,25 +1235,46 @@ void lmpn_sqr_ws(limb_t *c, const limb_t *a, size_t n, limb_t *ws) {
 
 int lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n) {
     size_t sz = lmpn_mul_n_ws_size(n);
-    limb_t *ws = NULL;
+    const limb_t *aa = a, *bb = b;
+    limb_t *tmp = NULL, *ws = NULL;
+    if (unlikely(c == a || c == b)) {
+        tmp = lmpn_alloc(n);
+        if (unlikely(!tmp)) return 1;
+        memcpy(tmp, c, n * sizeof(limb_t));
+        if (c == a) aa = tmp;
+        if (c == b) bb = tmp;
+    }
     if (sz) {
         ws = lmpn_alloc(sz);
-        if (unlikely(!sz)) return 1;
+        if (unlikely(!ws)) { free(tmp); return 1; }
     }
-    lmpn_mul_n_ws(c, a, b, n, ws);
+    lmpn_mul_n_ws(c, aa, bb, n, ws);
     free(ws);
+    free(tmp);
     return 0;
 }
 
+
 int lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t sz = lmpn_mul_ws_size(n, m);
-    limb_t *ws = NULL;
+    const limb_t *aa = a, *bb = b;
+    limb_t *tmp = NULL, *ws = NULL;
+    if (unlikely(c == a || c == b)) {
+        size_t copy = c == a ? n : m;
+        if (c == a && c == b && m > copy) copy = m;
+        tmp = lmpn_alloc(copy);
+        if (unlikely(!tmp)) return 1;
+        memcpy(tmp, c, copy * sizeof(limb_t));
+        if (c == a) aa = tmp;
+        if (c == b) bb = tmp;
+    }
     if (sz) {
         ws = lmpn_alloc(sz);
-        if (unlikely(!sz)) return 1;
+        if (unlikely(!ws)) { free(tmp); return 1; }
     }
-    lmpn_mul_ws(c, a, n, b, m, ws);
+    lmpn_mul_ws(c, aa, n, bb, m, ws);
     free(ws);
+    free(tmp);
     return 0;
 }
 
@@ -1261,7 +1282,16 @@ int lmpn_sqr(limb_t *c, const limb_t *a, size_t n) {
     size_t sz = lmpn_sqr_ws_size(n);
     limb_t *ws = sz ? lmpn_alloc(sz) : NULL;
     if (unlikely(sz && !ws)) return 1;
-    lmpn_sqr_ws(c, a, n, ws);
+    const limb_t *aa = a;
+    limb_t *tmp = NULL;
+    if (unlikely(c == a)) {
+        tmp = lmpn_alloc(n);
+        if (unlikely(!tmp)) { free(ws); return 1; }
+        memcpy(tmp, a, n * sizeof(limb_t));
+        aa = tmp;
+    }
+    lmpn_sqr_ws(c, aa, n, ws);
     free(ws);
+    free(tmp);
     return 0;
 }

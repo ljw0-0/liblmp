@@ -2,6 +2,7 @@
 #define LMP_H
 #include <stddef.h>
 #include <stdint.h>
+#include <limits.h>
 #include <stdlib.h>
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
 # include <stdbit.h>
@@ -170,6 +171,7 @@ limb_t lmpn_mul_1(limb_t *c, const limb_t *a, size_t n, limb_t b);
 limb_t lmpn_addmul_1(limb_t *c, const limb_t *a, size_t n, limb_t b);
 limb_t lmpn_submul_1(limb_t *c, const limb_t *a, size_t n, limb_t b);
 
+/* Workspace sizes cover scratch only; _ws variants require disjoint outputs, inputs, and ws. */
 size_t lmpn_mul_n_ws_size(size_t n);
 size_t lmpn_mul_ws_size(size_t n, size_t m);
 size_t lmpn_sqr_ws_size(size_t n);
@@ -194,6 +196,7 @@ limb_t lmpn_div_qr_1(limb_t *q, const limb_t *a, size_t n, limb_t b);
 #define lmpn_tdiv_r_1 lmpn_div_r_1
 #define lmpn_tdiv_qr_1 lmpn_div_qr_1
 
+/* _ws division variants require disjoint outputs, inputs, and ws. */
 void _lmpn_div_r_ws(limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 void _lmpn_div_qr_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 
@@ -232,6 +235,7 @@ int lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *
 #define lmpn_tdiv_qr lmpn_div_qr
 
 int _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m);
+/* _ws variant requires outputs, inputs, and ws to be disjoint. */
 size_t _lmpn_bdiv_q_ws_size(size_t n, size_t m);
 void _lmpn_bdiv_q_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 

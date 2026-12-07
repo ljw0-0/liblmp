@@ -137,10 +137,19 @@ void lmpn_cdiv_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_
 
 static int generic_alloc(limb_t *q, limb_t *r, int cdiv, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t ws_size = div_generic_ws_size(n, m, q != NULL);
-    limb_t *ws = lmpn_alloc(ws_size);
-    if (unlikely(!ws)) return 1;
-    generic_ws(q, r, cdiv, a, n, b, m, ws);
+    limb_t *tb = NULL, *ws;
+    const limb_t *bp = b;
+    if (q && unlikely(q == b)) {
+        tb = lmpn_alloc(m);
+        if (unlikely(!tb)) return 1;
+        memcpy(tb, b, m * sizeof(limb_t));
+        bp = tb;
+    }
+    ws = lmpn_alloc(ws_size);
+    if (unlikely(!ws)) { free(tb); return 1; }
+    generic_ws(q, r, cdiv, a, n, bp, m, ws);
     free(ws);
+    free(tb);
     return 0;
 }
 

@@ -232,6 +232,8 @@ int lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *
 #define lmpn_tdiv_qr lmpn_div_qr
 
 int _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m);
+size_t _lmpn_bdiv_q_ws_size(size_t n, size_t m);
+void _lmpn_bdiv_q_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 
 int lmpn_bdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m);
 

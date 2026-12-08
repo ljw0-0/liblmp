@@ -30,8 +30,15 @@ int _lmpq_aors(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmp
     lmpz_init(bqd);
     lmpz_init(num);
 
-    err = lmpz_gcd(d, aq, bq) || lmpz_divexact(aqd, aq, d) || lmpz_divexact(bqd, bq, d) || lmpz_mul(num, ap, bqd) || _lmpz_aorsmul(num, bp, aqd, sign_bit) || lmpz_mul(rq, aq, bqd);
-    if (likely(!err)) lmpz_swap(rp, num);
+    err = lmpz_gcd(d, aq, bq) ||
+          lmpz_divexact(aqd, aq, d) || 
+          lmpz_divexact(bqd, bq, d) || 
+          lmpz_mul(num, ap, bqd) || 
+          _lmpz_aorsmul(num, bp, aqd, sign_bit) || 
+          lmpz_mul(rq, aq, bqd) || 
+          lmpz_gcd(d, num, rq) ||
+          lmpz_divexact(rq, rq, d) ||
+          lmpz_divexact(rp, num, d);
 
     lmpz_clear(d);
     lmpz_clear(aqd);

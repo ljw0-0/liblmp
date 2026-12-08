@@ -549,7 +549,7 @@ int lmpq_mul(lmpq_t r, const lmpq_t a, const lmpq_t b);
 int lmpq_div(lmpq_t r, const lmpq_t a, const lmpq_t b);
 
 int _lmpq_mul_ui(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, limb_t b);
-int _lmpq_div_ui(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, limb_t b);
+#define _lmpq_div_ui(rp, rq, ap, aq, b)  _lmpq_mul_ui(rq, rp, aq, ap, b)
 
 int lmpq_add_ui(lmpq_t r, const lmpq_t a, limb_t b);
 int lmpq_sub_ui(lmpq_t r, const lmpq_t a, limb_t b);

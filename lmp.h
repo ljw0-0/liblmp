@@ -570,6 +570,8 @@ int lmpq_sub_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
 int lmpq_mul_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
 int lmpq_div_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
 
+int lmpq_sqr(lmpq_t r, const lmpq_t a);
+
 #ifdef __cplusplus
 }
 #endif

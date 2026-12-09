@@ -579,9 +579,11 @@ int lmpq_sqr(lmpq_t r, const lmpq_t a);
 
 /* ------ LMPF ------ */
 
+typedef unsigned long long lmpf_exp_t;
+
 typedef struct {
-    lmpz man; /* mantissa */
-    lmpz exp; /* man * 2^exp */
+    lmpz mantissa;  /* mantissa */
+    lmpf_exp_t exp; /* man * 2^exp */
 } lmpf;
 
 typedef lmpf lmpf_t[1];

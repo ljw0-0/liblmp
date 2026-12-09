@@ -5,6 +5,8 @@ main
 main.exe
 main.out
 
+.vscode/
+
 # nano
 *.swp
 

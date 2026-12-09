@@ -5,7 +5,7 @@ void lmpq_clears(lmpq_t q, ...) {
     va_list ap;
     va_start(ap, q);
     do {
-        lmpz_clear(q);
+        lmpq_clear(q);
         q = va_arg(ap, lmpq *);
     } while(q);
 }

@@ -1,0 +1,11 @@
+#include "lmp.h"
+#include <stdarg.h>
+
+void lmpq_clears(lmpq_t q, ...) {
+    va_list ap;
+    va_start(ap, q);
+    do {
+        lmpz_clear(q);
+        q = va_arg(ap, lmpq *);
+    } while(q);
+}

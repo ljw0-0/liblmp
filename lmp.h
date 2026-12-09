@@ -495,6 +495,9 @@ typedef lmpq lmpq_t[1];
 void lmpq_init(lmpq_t q);
 void lmpq_clear(lmpq_t q);
 
+void lmpq_inits(lmpq_t q, ...);
+void lmpq_clears(lmpq_t q, ...);
+
 void lmpq_swap(lmpq_t x, lmpq_t y);
 
 // set

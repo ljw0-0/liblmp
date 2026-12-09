@@ -14,11 +14,11 @@ extern "C" {
 
 /* ------ ERRNO ------ */
 
-#define LMP_ENOMEM     1
-#define LMP_EOVERFLOW  2
-#define LMP_EDIVZERO   3
-#define LMP_EBASE      4
-#define LMP_EPARSE     5
+#define LMP_ENOMEM     -1
+#define LMP_EOVERFLOW  -2
+#define LMP_EDIVZERO   -3
+#define LMP_EBASE      -4
+#define LMP_EPARSE     -5
 
 /* ------ LIMB ------ */
 
@@ -576,6 +576,15 @@ int lmpq_mul_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
 int lmpq_div_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
 
 int lmpq_sqr(lmpq_t r, const lmpq_t a);
+
+/* ------ LMPF ------ */
+
+typedef struct {
+    lmpz man; /* mantissa */
+    lmpz exp; /* man * 2^exp */
+} lmpf;
+
+typedef lmpf lmpf_t[1];
 
 #ifdef __cplusplus
 }

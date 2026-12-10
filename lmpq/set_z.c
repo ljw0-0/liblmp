@@ -1,5 +1,8 @@
 #include "lmp.h"
 
 int lmpq_set_z(lmpq_t q, const lmpz_t a) {
-    return lmpq_set_num(q, a) || (lmpz_one(lmpq_denref(q)), 0);
+    int err = lmpq_set_num(q, a);
+    if (err) return err;
+    lmpz_one(lmpq_denref(q));
+    return 0;
 }

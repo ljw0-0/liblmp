@@ -10,14 +10,14 @@ int _lmpq_mul(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz
     lmpz_init(bpd);
     lmpz_init(bqd);
 
-    err = unlikely(lmpz_gcd(d, ap, bq)) ||
-          unlikely(lmpz_divexact(apd, ap, d)) ||
-          unlikely(lmpz_divexact(bqd, bq, d)) ||
-          unlikely(lmpz_gcd(d, bp, aq)) ||
-          unlikely(lmpz_divexact(bpd, bp, d)) ||
-          unlikely(lmpz_divexact(aqd, aq, d)) ||
-          unlikely(lmpz_mul(rp, apd, bpd)) ||
-          unlikely(lmpz_mul(rq, aqd, bqd));
+    unlikely(err = lmpz_gcd(d, ap, bq)) ||
+    unlikely(err = lmpz_divexact(apd, ap, d)) ||
+    unlikely(err = lmpz_divexact(bqd, bq, d)) ||
+    unlikely(err = lmpz_gcd(d, bp, aq)) ||
+    unlikely(err = lmpz_divexact(bpd, bp, d)) ||
+    unlikely(err = lmpz_divexact(aqd, aq, d)) ||
+    unlikely(err = lmpz_mul(rp, apd, bpd)) ||
+    unlikely(err = lmpz_mul(rq, aqd, bqd));
 
     lmpz_clear(d);
     lmpz_clear(apd);

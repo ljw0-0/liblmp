@@ -535,7 +535,7 @@ int lmpq_cmp_z(const lmpq_t a, const lmpz_t b);
 int lmpq_cmp_si(const lmpq_t a, slimb_t b);
 int lmpq_cmp_ui(const lmpq_t a, limb_t b);
 
-#define lmpq_is_zero(q)  lmpz_is_zero(lmpq_numref(q))
+int lmpq_is_zero(const lmpq_t q);
 int lmpq_is_one(const lmpq_t q);
 int lmpq_is_pm1(const lmpq_t q);
 

@@ -503,6 +503,8 @@ void lmpq_swap(lmpq_t x, lmpq_t y);
 // set
 
 int lmpq_init_set(lmpq_t q, const lmpq_t a);
+void lmpq_init_set_si(lmpq_t q, slimb_t num, limb_t den);
+void lmpq_init_set_ui(lmpq_t q, limb_t num, limb_t den);
 
 int lmpq_set(lmpq_t q, const lmpq_t a);
 int lmpq_set_z(lmpq_t q, const lmpz_t a);

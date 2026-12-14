@@ -135,14 +135,12 @@ void _lmpn_bdiv_q_ws(limb_t *q, limb_t *a, size_t n,
     memset(a, 0, n * sizeof(limb_t));
 }
 
-int _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m) {
+void _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
     size_t ws_size;
     limb_t *ws;
     assert(n >= m && m > 0 && (b[0] & 1));
     ws_size = _lmpn_bdiv_q_ws_size(n, m);
     ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (unlikely(ws_size && !ws)) return 1;
     _lmpn_bdiv_q_ws(q, a, n, b, m, ws);
-    free(ws);
-    return 0;
+    if (ws) pctx->free(ws);
 }

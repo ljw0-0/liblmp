@@ -135,44 +135,41 @@ void lmpn_cdiv_r_ws(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_
     generic_ws(NULL, r, 1, a, n, b, m, ws);
 }
 
-static int generic_alloc(limb_t *q, limb_t *r, int cdiv, const limb_t *a, size_t n, const limb_t *b, size_t m) {
+static void generic_alloc(limb_t *q, limb_t *r, int cdiv, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
     size_t ws_size = div_generic_ws_size(n, m, q != NULL);
     limb_t *tb = NULL, *ws;
     const limb_t *bp = b;
     if (q && unlikely(q == b)) {
         tb = lmpn_alloc(m);
-        if (unlikely(!tb)) return 1;
         memcpy(tb, b, m * sizeof(limb_t));
         bp = tb;
     }
     ws = lmpn_alloc(ws_size);
-    if (unlikely(!ws)) { free(tb); return 1; }
     generic_ws(q, r, cdiv, a, n, bp, m, ws);
-    free(ws);
-    free(tb);
-    return 0;
+    pctx->free(ws);
+    if (tb) pctx->free(tb);
 }
 
-int lmpn_div_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    return generic_alloc(q, r, 0, a, n, b, m);
+void lmpn_div_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+    generic_alloc(q, r, 0, a, n, b, m, pctx);
 }
 
-int lmpn_div_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    return generic_alloc(q, NULL, 0, a, n, b, m);
+void lmpn_div_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+    generic_alloc(q, NULL, 0, a, n, b, m, pctx);
 }
 
-int lmpn_div_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    return generic_alloc(NULL, r, 0, a, n, b, m);
+void lmpn_div_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+    generic_alloc(NULL, r, 0, a, n, b, m, pctx);
 }
 
-int lmpn_cdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    return generic_alloc(q, NULL, 1, a, n, b, m);
+void lmpn_cdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+    generic_alloc(q, NULL, 1, a, n, b, m, pctx);
 }
 
-int lmpn_cdiv_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    return generic_alloc(NULL, r, 1, a, n, b, m);
+void lmpn_cdiv_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+    generic_alloc(NULL, r, 1, a, n, b, m, pctx);
 }
 
-int lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m) {
-    return generic_alloc(q, r, 1, a, n, b, m);
+void lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+    generic_alloc(q, r, 1, a, n, b, m, pctx);
 }

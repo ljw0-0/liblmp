@@ -1,14 +1,15 @@
 #include "lmp.h"
 
-int _lmpz_mul_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit) {
+void _lmpz_mul_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit, const pctx_t *pctx) {
     if (lmpz_is_zero(a) || !b) {
         lmpz_zero(z);
-        return 0;
+        return;
     }
     if (lmpz_size(a) <= 1) {
         limb_t hi, lo;
         limb_mul(&hi, &lo, lmpz_get_ui(a), b);
-        return lmpz_set_signed_uiui(z, hi, lo, lmpz_sign_bit(a) ^ sign_bit);
+        lmpz_set_signed_uiui(z, hi, lo, lmpz_sign_bit(a) ^ sign_bit, pctx);
+        return;
     }
-    return _lmpz_mul_mpn_ui(z, lmpz_sign_bit(a) ^ sign_bit, lmpz_getptr(a), lmpz_size(a), b);
+    _lmpz_mul_mpn_ui(z, lmpz_sign_bit(a) ^ sign_bit, lmpz_getptr(a), lmpz_size(a), b, pctx);
 }

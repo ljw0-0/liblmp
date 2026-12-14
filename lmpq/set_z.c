@@ -1,8 +1,6 @@
 #include "lmp.h"
 
-int lmpq_set_z(lmpq_t q, const lmpz_t a) {
-    int err = lmpq_set_num(q, a);
-    if (err) return err;
+void lmpq_set_z(lmpq_t q, const lmpz_t a, const pctx_t *pctx) {
+    lmpq_set_num(q, a, pctx);
     lmpz_one(lmpq_denref(q));
-    return 0;
 }

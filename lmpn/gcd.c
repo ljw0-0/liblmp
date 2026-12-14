@@ -186,11 +186,10 @@ size_t lmpn_gcd_ws(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, limb_t *
     return lehmer(g, a, n, b, m, ws);
 }
 
-size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m) {
+size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, const pctx_t *pctx) {
     size_t ws_size = lmpn_gcd_ws_size(n, m);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (unlikely(ws_size && !ws)) return 0;
     size_t gn = lmpn_gcd_ws(g, a, n, b, m, ws);
-    free(ws);
+    if (ws) pctx->free(ws);
     return gn;
 }

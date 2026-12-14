@@ -129,11 +129,10 @@ size_t lmpn_set_str_ws(limb_t *a, const unsigned char *str, size_t str_len, int 
     return lmpn_set_str_impl(a, str, str_len, base, ws);
 }
 
-size_t lmpn_set_str(limb_t *a, const unsigned char *str, size_t str_len, int base) {
+size_t lmpn_set_str(limb_t *a, const unsigned char *str, size_t str_len, int base, const pctx_t *pctx) {
     size_t ws_size = lmpn_set_str_ws_size(str_len, base);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (unlikely(ws_size && !ws)) return 0;
     size_t n = lmpn_set_str_ws(a, str, str_len, base, ws);
-    free(ws);
+    if (ws) pctx->free(ws);
     return n;
 }

@@ -18,6 +18,9 @@
 
 #define log2n(n) ((n) >= 2) + ((n) >= 4) + ((n) >= 8) + ((n) >= 16) + ((n) >= 32) + ((n) >= 64) + ((n) >= 128) + ((n) >= 256)
 
+#define lmpn_alloc(len)       ((limb_t *)(pctx->alloc((len)*sizeof(limb_t))))
+#define lmpn_realloc(p, len)  ((limb_t *)(pctx->realloc(p, (len)*sizeof(limb_t))))
+
 #if defined(__GNUC__) || defined(__clang__)
 # define likely(x)   __builtin_expect(!!(x), 1)
 # define unlikely(x) __builtin_expect(!!(x), 0)

@@ -2,9 +2,11 @@
 #include "impl.h"
 #include <assert.h>
 
-static int lmpz_fcdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bit) {
-    int err;
-    if (unlikely(lmpz_is_zero(b))) return LMP_EDIVZERO;
+static void lmpz_fcdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bit, const pctx_t *pctx) {
+    if (unlikely(lmpz_is_zero(b))) {
+        pctx->throw(LMP_EDIVZERO, "division by zero");
+        return;
+    }
     size_t sa = lmpz_size(a), sb = lmpz_size(b);
     size_t sign_a = lmpz_sign_bit(a), sign_b = lmpz_sign_bit(b);
     int cdiv = ((sign_a ^ sign_b ^ sign_bit) & LMPZ_SIGN_BIT) != 0;
@@ -13,9 +15,9 @@ static int lmpz_fcdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bi
         lmpz_zero(r);
     } else if (sa < sb) {
         if (!cdiv) {
-            if (unlikely(err = lmpz_set(r, a))) return err;
+            lmpz_set(r, a, pctx);
         } else {
-            if (unlikely(err = lmpz_reserve(r, sb))) return err;
+            lmpz_reserve(r, sb, pctx);
             #ifdef NDEBUG
             lmpn_sub(lmpz_getptr(r), lmpz_get_mpn(b), sb, lmpz_get_mpn(a), sa);
             #else
@@ -35,17 +37,16 @@ static int lmpz_fcdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bi
         if (cdiv && rem) rem = bu - rem;
         lmpz_set_signed_ui(r, rem, rem ? (cdiv ? sign_b ^ sign_bit : sign_a) : 0);
     } else {
-        if (unlikely((err = lmpz_reserve(r, sb)))) return err;
+        lmpz_reserve(r, sb, pctx);
         if (cdiv) {
-            if (unlikely(err = lmpn_cdiv_r(lmpz_getptr(r), lmpz_getptr(a), sa, lmpz_getptr(b), sb))) return err;
+            lmpn_cdiv_r(lmpz_getptr(r), lmpz_getptr(a), sa, lmpz_getptr(b), sb, pctx);
             r->size = lmpz_gen_size(lmpn_norm(lmpz_getptr(r), sb), sign_b ^ sign_bit);
         } else {
-            if (unlikely(err = lmpn_div_r(lmpz_getptr(r), lmpz_getptr(a), sa, lmpz_getptr(b), sb))) return err;
+            lmpn_div_r(lmpz_getptr(r), lmpz_getptr(a), sa, lmpz_getptr(b), sb, pctx);
             r->size = lmpz_gen_size(lmpn_norm(lmpz_getptr(r), sb), sign_a);
         }
     }
-    return 0;
 }
 
-int lmpz_fdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b) {return lmpz_fcdiv_r(r, a, b, 0);}
-int lmpz_cdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b) {return lmpz_fcdiv_r(r, a, b, LMPZ_SIGN_BIT);}
+void lmpz_fdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx) {lmpz_fcdiv_r(r, a, b, 0, pctx);}
+void lmpz_cdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx) {lmpz_fcdiv_r(r, a, b, LMPZ_SIGN_BIT, pctx);}

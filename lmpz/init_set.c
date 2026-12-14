@@ -2,12 +2,10 @@
 #include "impl.h"
 #include <string.h>
 
-int lmpz_init_set(lmpz_t z, const lmpz_t a) {
+void lmpz_init_set(lmpz_t z, const lmpz_t a, const pctx_t *pctx) {
     if (lmpz_cap(a)) {
-        int r = lmpz_init_reserve(z, lmpz_size(a));
-        if (unlikely(r)) return r;
+        lmpz_init_reserve(z, lmpz_size(a), pctx);
         memcpy(lmpz_getptr(z), lmpz_getptr(a), lmpz_size(a)*sizeof(limb_t));
     } else z->limb = a->limb;
     z->size = a->size;
-    return 0;
 }

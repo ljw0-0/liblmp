@@ -3,23 +3,29 @@
 #include <ctype.h>
 #include <string.h>
 
-int lmpz_set_str(lmpz_t z, const char *str, int base) {
-    int base_gt_36 = base > 36 ? 26 : 0, ret;
+void lmpz_set_str(lmpz_t z, const char *str, int base, const pctx_t *pctx) {
+    int base_gt_36 = base > 36 ? 26 : 0;
     size_t len, j = 0, size, sgn = 0;
     unsigned char *tmp;
 
-    if (unlikely(base > 62 || base == 1 || base < 0)) return LMP_EBASE;
+    if (unlikely(base > 62 || base == 1 || base < 0)) {
+        pctx->throw(LMP_EBASE, "invalid integer string base");
+        return;
+    }
     while (isspace(*str)) ++str;
     if (*str == '\0') {
         zero:
         lmpz_zero(z);
-        return 0;
+        return;
     }
     if (*str == '-') {
         sgn = LMPZ_SIGN_BIT;
         ++str;
     } else if (*str == '+') ++str;
-    if (unlikely(!isalnum(*str))) return LMP_EPARSE;
+    if (unlikely(!isalnum(*str))) {
+        pctx->throw(LMP_EPARSE, "invalid integer string");
+        return;
+    }
     if (*str == '\0') goto zero;
     if (base == 0) {
         if (*str == '0') {
@@ -39,14 +45,19 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
     }
     if (*str == '\0') goto zero;
     while (isspace(*str)) ++str;
-    if (unlikely(*str == '_')) return LMP_EPARSE;
+    if (unlikely(*str == '_')) {
+        pctx->throw(LMP_EPARSE, "invalid integer string");
+        return;
+    }
     len = strlen(str);
     while (len && isspace((unsigned char)str[len - 1])) --len;
     if (!len) goto zero;
-    if (unlikely(*str == '_')) return LMP_EPARSE;
+    if (unlikely(*str == '_')) {
+        pctx->throw(LMP_EPARSE, "invalid integer string");
+        return;
+    }
 
-    tmp = malloc(len);
-    if (unlikely(!tmp)) return LMP_ENOMEM;
+    tmp = pctx->alloc(len);
 
     do {
         char c = *str;
@@ -118,8 +129,9 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
             CASE('y', 34 + base_gt_36)
             CASE('z', 35 + base_gt_36)
             default:
-                free(tmp);
-                return LMP_EPARSE;
+                pctx->free(tmp);
+                pctx->throw(LMP_EPARSE, "invalid digit in integer string");
+                return;
             #undef CASE
         }
         tmp[j] = val;
@@ -134,18 +146,10 @@ int lmpz_set_str(lmpz_t z, const char *str, int base) {
        * logB(base)*(j-1)-1 < n < logB(base)*j
     */
 
-    ret = lmpz_reserve(z, lmpn_limbs_for_digits(j, base)+1);
-    if (unlikely(ret)) {
-        free(tmp);
-        return ret;
-    }
+    lmpz_reserve(z, lmpn_limbs_for_digits(j, base)+1, pctx);
 
-    size = lmpn_set_str(lmpz_limbs(z), tmp, j, base);
-    free(tmp);
-
-    if (unlikely(!size)) return LMP_ENOMEM;
+    size = lmpn_set_str(lmpz_limbs(z), tmp, j, base, pctx);
+    pctx->free(tmp);
 
     z->size = size | sgn;
-
-    return 0;
 }

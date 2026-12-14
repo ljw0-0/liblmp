@@ -2,10 +2,8 @@
 #include "impl.h"
 #include "string.h"
 
-int lmpz_init_set_mpn(lmpz_t z, const limb_t *ap, size_t an) {
-    int r = lmpz_init_reserve(z, an);
-    if (unlikely(r)) return r;
+void lmpz_init_set_mpn(lmpz_t z, const limb_t *ap, size_t an, const pctx_t *pctx) {
+    lmpz_init_reserve(z, an, pctx);
     memcpy(lmpz_getptr(z), ap, an*sizeof(limb_t));
     z->size = lmpn_norm(ap, an);
-    return 0;
 }

@@ -1,20 +1,18 @@
 #include "lmp.h"
 #include "impl.h"
 
-int _lmpq_mul_lmpz(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t b) {
-    int err;
+void _lmpq_mul_lmpz(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t b, const pctx_t *pctx) {
     lmpz_t d, bd;
 
     lmpz_init(d);
     lmpz_init(bd);
 
-    unlikely(err = lmpz_gcd(d, aq, b)) ||
-    unlikely(err = lmpz_divexact(rq, aq, d)) ||
-    unlikely(err = lmpz_divexact(bd, b, d)) ||
-    unlikely(err = lmpz_mul(rp, ap, bd));
+    lmpz_gcd(d, aq, b, pctx);
+    lmpz_divexact(rq, aq, d, pctx);
+    lmpz_divexact(bd, b, d, pctx);
+    lmpz_mul(rp, ap, bd, pctx);
 
-    lmpz_clear(d);
-    lmpz_clear(bd);
+    lmpz_clear(d, pctx);
+    lmpz_clear(bd, pctx);
 
-    return err;
 }

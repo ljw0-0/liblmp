@@ -7,29 +7,60 @@ Include `lmp.h` and initialize an `lmpz_t` before using it:
 
 ```c
 #include <lmp.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+static void *alloc(size_t size) {
+    void *ptr = malloc(size);
+    if (!ptr) abort();
+    return ptr;
+}
+
+static void *realloc_mem(void *ptr, size_t size) {
+    void *resized = realloc(ptr, size);
+    if (!resized) abort();
+    return resized;
+}
+
+static void free_mem(void *ptr) {
+    free(ptr);
+}
+
+static void throw_error(int code, const char *format, ...) {
+    va_list args;
+    fprintf(stderr, "liblmp error %d: ", code);
+    va_start(args, format);
+    vfprintf(stderr, format, args);
+    va_end(args);
+    fputc('\n', stderr);
+    abort();
+}
+
 int main(void) {
+    pctx_t pctx = {alloc, realloc_mem, free_mem, throw_error};
     lmpz_t value;
     lmpz_init_set_ui(value, 123);
 
-    char *text = lmpz_get_str(NULL, 10, value);
+    char *text = lmpz_get_str(NULL, 10, value, &pctx);
     if (!text) {
-        lmpz_clear(value);
+        lmpz_clear(value, &pctx);
         return EXIT_FAILURE;
     }
 
     puts(text);
-    free(text);
-    lmpz_clear(value);
+    pctx.free(text);
+    lmpz_clear(value, &pctx);
     return EXIT_SUCCESS;
 }
 ```
 
-This prints `123`. A string returned by `lmpz_get_str(NULL, ...)` is
-heap-allocated and must be freed by the caller. Clear each initialized value
-with `lmpz_clear`.
+This prints `123`. Allocation-using APIs take a `const pctx_t *` as their last
+argument. Allocation failures are handled by the context callbacks, and
+reported library errors are sent to `throw`. A string returned by
+`lmpz_get_str(NULL, ...)` is allocated by the context and must be released with
+its `free` callback. Clear each initialized value with `lmpz_clear` and the
+same context.
 
 ## Install
 

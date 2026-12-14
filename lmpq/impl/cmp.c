@@ -68,25 +68,9 @@ int _lmpq_cmp(const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq
     if (sign_a != sign_b) return sign_a < sign_b ? -1 : 1;
     if (!sign_a) return 0;
 
-    lmpz_t x, y;
-    lmpz_init(x);
-    lmpz_init(y);
-    int err = lmpz_mul(x, ap, bq);
-    if (!err) err = lmpz_mul(y, aq, bp);
-
-    int cmp;
-    if (!err) {
-        cmp = lmpz_cmp(x, y);
-        if (lmpz_sign_bit(aq) ^ lmpz_sign_bit(bq)) cmp = -cmp;
-    } else {
-        lmpz_clear(x);
-        lmpz_clear(y);
-        cmp = lmpq_cmp_abs_products(ap, bq, bp, aq);
-        if (sign_a < 0) cmp = -cmp;
-        return cmp;
-    }
-    lmpz_clear(x);
-    lmpz_clear(y);
+    int cmp = lmpq_cmp_abs_products(ap, bq, bp, aq);
+    if (lmpz_sign_bit(aq) ^ lmpz_sign_bit(bq)) cmp = -cmp;
+    if (sign_a < 0) cmp = -cmp;
     return cmp;
 }
 
@@ -98,16 +82,6 @@ int _lmpq_cmp_z(const lmpz_t ap, const lmpz_t aq, const lmpz_t b) {
     int sign_b = lmpz_is_zero(b) ? 0 : (lmpz_sign_bit(b) ? -1 : 1);
     if (sign_a != sign_b) return sign_a < sign_b ? -1 : 1;
     if (!sign_a) return 0;
-
-    lmpz_t product;
-    lmpz_init(product);
-    if (!lmpz_mul(product, aq, b)) {
-        int cmp = lmpz_cmp(ap, product);
-        if (lmpz_sign_bit(aq)) cmp = -cmp;
-        lmpz_clear(product);
-        return cmp;
-    }
-    lmpz_clear(product);
 
     lmpz_t one;
     lmpz_init(one);

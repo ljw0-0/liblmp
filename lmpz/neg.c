@@ -2,15 +2,13 @@
 #include "impl.h"
 #include <string.h>
 
-int lmpz_neg(lmpz_t z, const lmpz_t a) {
+void lmpz_neg(lmpz_t z, const lmpz_t a, const pctx_t *pctx) {
     if (likely(z != a)) {
         if (!lmpz_cap(a) && !lmpz_cap(z)) z->limb = a->limb;
         else {
-            int r = lmpz_reserve(z, lmpz_size(a));
-            if (unlikely(r)) return r;
+            lmpz_reserve(z, lmpz_size(a), pctx);
             memcpy(lmpz_getptr(z), lmpz_get_mpn(a), lmpz_size(a)*sizeof(limb_t));
         }
     }
     z->size = lmpz_neg_size(a->size);
-    return 0;
 }

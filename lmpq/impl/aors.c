@@ -1,8 +1,7 @@
 #include "lmp.h"
 #include "impl.h"
 
-int _lmpq_aors(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq, size_t sign_bit) {
-    int err;
+void _lmpq_aors(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq, size_t sign_bit, const pctx_t *pctx) {
     lmpz_t d, aqd, bqd, num;
 
     lmpz_init(d);
@@ -10,20 +9,19 @@ int _lmpq_aors(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmp
     lmpz_init(bqd);
     lmpz_init(num);
 
-    unlikely(err = lmpz_gcd(d, aq, bq)) ||
-    unlikely(err = lmpz_divexact(aqd, aq, d)) ||
-    unlikely(err = lmpz_divexact(bqd, bq, d)) ||
-    unlikely(err = lmpz_mul(num, ap, bqd)) ||
-    unlikely(err = _lmpz_aorsmul(num, bp, aqd, sign_bit)) ||
-    unlikely(err = lmpz_mul(rq, aq, bqd)) ||
-    unlikely(err = lmpz_gcd(d, num, rq)) ||
-    unlikely(err = lmpz_divexact(rq, rq, d)) ||
-    unlikely(err = lmpz_divexact(rp, num, d));
+    lmpz_gcd(d, aq, bq, pctx);
+    lmpz_divexact(aqd, aq, d, pctx);
+    lmpz_divexact(bqd, bq, d, pctx);
+    lmpz_mul(num, ap, bqd, pctx);
+    _lmpz_aorsmul(num, bp, aqd, sign_bit, pctx);
+    lmpz_mul(rq, aq, bqd, pctx);
+    lmpz_gcd(d, num, rq, pctx);
+    lmpz_divexact(rq, rq, d, pctx);
+    lmpz_divexact(rp, num, d, pctx);
 
-    lmpz_clear(d);
-    lmpz_clear(aqd);
-    lmpz_clear(bqd);
-    lmpz_clear(num);
+    lmpz_clear(d, pctx);
+    lmpz_clear(aqd, pctx);
+    lmpz_clear(bqd, pctx);
+    lmpz_clear(num, pctx);
 
-    return err;
 }

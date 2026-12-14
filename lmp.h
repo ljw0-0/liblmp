@@ -8,6 +8,8 @@
 # include <stdbit.h>
 #endif
 
+#include "pctx.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -118,9 +120,6 @@ extern const size_t lmpn_ntt_prime_count;
 
 #define LMPN_MAX_LEN (SIZE_MAX / sizeof(limb_t))
 
-#define lmpn_alloc(sz)      ((limb_t*)malloc((sz)*sizeof(limb_t)))
-#define lmpn_realloc(p, sz) ((limb_t*)realloc(p, (sz)*sizeof(limb_t)))
-
 // normalize
 
 size_t lmpn_norm(const limb_t *a, size_t n);
@@ -180,9 +179,9 @@ void lmpn_mul_n_ws(limb_t *c, const limb_t *a, const limb_t *b, size_t n, limb_t
 void lmpn_mul_ws(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 void lmpn_sqr_ws(limb_t *b, const limb_t *a, size_t n, limb_t *ws);
 
-int lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n);
-int lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m);
-int lmpn_sqr(limb_t *c, const limb_t *a, size_t n);
+void lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n, const pctx_t *pctx);
+void lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
+void lmpn_sqr(limb_t *c, const limb_t *a, size_t n, const pctx_t *pctx);
 
 // NTT
 void lmpn_ntt_dit(limb_t *restrict a, size_t n, limb_t p, const limb_t *restrict wki);
@@ -219,31 +218,31 @@ size_t lmpn_cdiv_q_ws_size(size_t n, size_t m);
 size_t lmpn_cdiv_r_ws_size(size_t n, size_t m);
 size_t lmpn_cdiv_qr_ws_size(size_t n, size_t m);
 
-int _lmpn_div_r(limb_t *a, size_t n, const limb_t *b, size_t m);
-int _lmpn_div_qr(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m);
+void _lmpn_div_r(limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
+void _lmpn_div_qr(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
 
-int lmpn_div_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m);
-int lmpn_div_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
-int lmpn_div_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
+void lmpn_div_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
+void lmpn_div_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
+void lmpn_div_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
 
-int lmpn_cdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m);
-int lmpn_cdiv_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
-int lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m);
+void lmpn_cdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
+void lmpn_cdiv_r(limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
+void lmpn_cdiv_qr(limb_t *q, limb_t *r, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
 
 #define lmpn_tdiv_q lmpn_div_q
 #define lmpn_tdiv_r lmpn_div_r
 #define lmpn_tdiv_qr lmpn_div_qr
 
-int _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m);
+void _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
 /* _ws variant requires outputs, inputs, and ws to be disjoint. */
 size_t _lmpn_bdiv_q_ws_size(size_t n, size_t m);
 void _lmpn_bdiv_q_ws(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, limb_t *ws);
 
-int lmpn_bdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m);
+void lmpn_bdiv_q(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
 
 void lmpn_divexact_1(limb_t *q, const limb_t *a, size_t n, limb_t b);
 void lmpn_divexact_by3(limb_t *q, const limb_t *a, size_t n);
-int lmpn_divexact(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m);
+void lmpn_divexact(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx);
 
 //#define lmpn_divexact_by3(q, a, n) lmpn_divexact_1(q, a, n, 3)
 
@@ -251,7 +250,7 @@ int lmpn_divexact(limb_t *q, const limb_t *a, size_t n, const limb_t *b, size_t 
 
 size_t lmpn_gcd_ws(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, limb_t *ws);
 size_t lmpn_gcd_ws_size(size_t n, size_t m);
-size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m);
+size_t lmpn_gcd(limb_t *g, limb_t *a, size_t n, limb_t *b, size_t m, const pctx_t *pctx);
 limb_t lmpn_gcd_1(const limb_t *a, size_t n, limb_t b);
 
 // str
@@ -264,8 +263,8 @@ size_t lmpn_set_str_ws_size(size_t str_len, int base);
 size_t lmpn_get_str_ws(unsigned char *str, const limb_t *a, size_t n, int base, limb_t *ws);
 size_t lmpn_set_str_ws(limb_t *a, const unsigned char *str, size_t str_len, int base, limb_t *ws);
 
-size_t lmpn_get_str(unsigned char *str, const limb_t *a, size_t n, int base);
-size_t lmpn_set_str(limb_t *a, const unsigned char *str, size_t str_len, int base);
+size_t lmpn_get_str(unsigned char *str, const limb_t *a, size_t n, int base, const pctx_t *pctx);
+size_t lmpn_set_str(limb_t *a, const unsigned char *str, size_t str_len, int base, const pctx_t *pctx);
 
 /* ------ LMPZ ------ */
 
@@ -302,15 +301,15 @@ typedef const lmpz *lmpz_srcptr;
 // memory
 
 void lmpz_init(lmpz_t z);
-void lmpz_clear(lmpz_t z);
+void lmpz_clear(lmpz_t z, const pctx_t *pctx);
 
 void lmpz_inits(lmpz_t z, ...);
-void lmpz_clears(lmpz_t z, ...);
+void lmpz_clears(const pctx_t *pctx, lmpz_t z, ...);
 
-int lmpz_reserve(lmpz_t z, size_t n);
-int lmpz_init_reserve(lmpz_t z, size_t n);
+void lmpz_reserve(lmpz_t z, size_t n, const pctx_t *pctx);
+void lmpz_init_reserve(lmpz_t z, size_t n, const pctx_t *pctx);
 
-void lmpz_shrink(lmpz_t z);
+void lmpz_shrink(lmpz_t z, const pctx_t *pctx);
 
 // query
 
@@ -324,20 +323,20 @@ void _lmpz_init_set(lmpz_t z, size_t sz, size_t alloc, uintptr_t limb);
 
 void lmpz_swap(lmpz_t a, lmpz_t b);
 
-int lmpz_set(lmpz_t z, const lmpz_t a);
-int lmpz_init_set(lmpz_t z, const lmpz_t a);
+void lmpz_set(lmpz_t z, const lmpz_t a, const pctx_t *pctx);
+void lmpz_init_set(lmpz_t z, const lmpz_t a, const pctx_t *pctx);
 
-int lmpz_neg(lmpz_t z, const lmpz_t a);
-int lmpz_init_neg(lmpz_t z, const lmpz_t a);
+void lmpz_neg(lmpz_t z, const lmpz_t a, const pctx_t *pctx);
+void lmpz_init_neg(lmpz_t z, const lmpz_t a, const pctx_t *pctx);
 
-int lmpz_set_mpn(lmpz_t z, const limb_t *ap, size_t an);
-int lmpz_init_set_mpn(lmpz_t z, const limb_t *ap, size_t an);
+void lmpz_set_mpn(lmpz_t z, const limb_t *ap, size_t an, const pctx_t *pctx);
+void lmpz_init_set_mpn(lmpz_t z, const limb_t *ap, size_t an, const pctx_t *pctx);
 
-int lmpz_neg_mpn(lmpz_t z, const limb_t *ap, size_t an);
-int lmpz_init_neg_mpn(lmpz_t z, const limb_t *ap, size_t an);
+void lmpz_neg_mpn(lmpz_t z, const limb_t *ap, size_t an, const pctx_t *pctx);
+void lmpz_init_neg_mpn(lmpz_t z, const limb_t *ap, size_t an, const pctx_t *pctx);
 
-int lmpz_signed_mpn(lmpz_t z, const limb_t *ap, size_t an, size_t sign_bit);
-int lmpz_init_signed_mpn(lmpz_t z, const limb_t *ap, size_t an, size_t sign_bit);
+void lmpz_signed_mpn(lmpz_t z, const limb_t *ap, size_t an, size_t sign_bit, const pctx_t *pctx);
+void lmpz_init_signed_mpn(lmpz_t z, const limb_t *ap, size_t an, size_t sign_bit, const pctx_t *pctx);
 
 void lmpz_set_ui(lmpz_t z, limb_t a);
 void lmpz_init_set_ui(lmpz_t z, limb_t a);
@@ -351,23 +350,23 @@ void lmpz_init_set_signed_ui(lmpz_t z, limb_t a, size_t sign_bit);
 void lmpz_set_si(lmpz_t z, slimb_t a);
 void lmpz_init_set_si(lmpz_t z, slimb_t a);
 
-int lmpz_set_uiui(lmpz_t z, limb_t hi, limb_t lo);
-int lmpz_init_set_uiui(lmpz_t z, limb_t hi, limb_t lo);
+void lmpz_set_uiui(lmpz_t z, limb_t hi, limb_t lo, const pctx_t *pctx);
+void lmpz_init_set_uiui(lmpz_t z, limb_t hi, limb_t lo, const pctx_t *pctx);
 
-int lmpz_neg_uiui(lmpz_t z, limb_t hi, limb_t lo);
-int lmpz_init_neg_uiui(lmpz_t z, limb_t hi, limb_t lo);
+void lmpz_neg_uiui(lmpz_t z, limb_t hi, limb_t lo, const pctx_t *pctx);
+void lmpz_init_neg_uiui(lmpz_t z, limb_t hi, limb_t lo, const pctx_t *pctx);
 
-int lmpz_set_signed_uiui(lmpz_t z, limb_t hi, limb_t lo, size_t sign_bit);
-int lmpz_init_set_signed_uiui(lmpz_t z, limb_t hi, limb_t lo, size_t sign_bit);
+void lmpz_set_signed_uiui(lmpz_t z, limb_t hi, limb_t lo, size_t sign_bit, const pctx_t *pctx);
+void lmpz_init_set_signed_uiui(lmpz_t z, limb_t hi, limb_t lo, size_t sign_bit, const pctx_t *pctx);
 
-int lmpz_abs(lmpz_t z, const lmpz_t a);
-#define lmpz_abs_si(z, a) lmpz_set_ui((mpz_t)(z), limb_abs((slimb_t)(a)))
+void lmpz_abs(lmpz_t z, const lmpz_t a, const pctx_t *pctx);
+#define lmpz_abs_si(z, a, pctx) lmpz_set_ui((lmpz_t)(z), limb_abs((slimb_t)(a)), pctx)
 
 void lmpz_zero(lmpz_t z);
 void lmpz_one(lmpz_t z);
 void lmpz_negative_one(lmpz_t z);
 
-int lmpz_set_str(lmpz_t z, const char *str, int base);
+void lmpz_set_str(lmpz_t z, const char *str, int base, const pctx_t *pctx);
 
 // get
 
@@ -376,7 +375,7 @@ slimb_t lmpz_get_si(const lmpz_t z);
 
 const limb_t *lmpz_get_mpn(const lmpz_t z);
 
-char *lmpz_get_str(char *str, int base, const lmpz_t z);
+char *lmpz_get_str(char *str, int base, const lmpz_t z, const pctx_t *pctx);
 
 // compare
 
@@ -399,85 +398,85 @@ int lmpz_is_pm1(const lmpz_t z);
 
 // operation
 
-int _lmpz_add_mpn_ui(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, limb_t b);
-int _lmpz_add_mpn_mpn(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, const limb_t *bp, size_t bn);
+void _lmpz_add_mpn_ui(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, limb_t b, const pctx_t *pctx);
+void _lmpz_add_mpn_mpn(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, const limb_t *bp, size_t bn, const pctx_t *pctx);
 
-int _lmpz_sub_mpn_ui(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, limb_t b);
-int _lmpz_sub_mpn_mpn(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, const limb_t *bp, size_t bn);
+void _lmpz_sub_mpn_ui(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, limb_t b, const pctx_t *pctx);
+void _lmpz_sub_mpn_mpn(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, const limb_t *bp, size_t bn, const pctx_t *pctx);
 
-int _lmpz_aors_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit);
-int _lmpz_aors_mpn(lmpz_t z, const lmpz_t a, const limb_t *bp, size_t bn, size_t sign_bit);
-int _lmpz_aors(lmpz_t z, const lmpz_t a, const lmpz_t b, size_t sign_bit);
+void _lmpz_aors_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit, const pctx_t *pctx);
+void _lmpz_aors_mpn(lmpz_t z, const lmpz_t a, const limb_t *bp, size_t bn, size_t sign_bit, const pctx_t *pctx);
+void _lmpz_aors(lmpz_t z, const lmpz_t a, const lmpz_t b, size_t sign_bit, const pctx_t *pctx);
 
-#define lmpz_add(z, a, b)            _lmpz_aors(z, a, b, 0)
-#define lmpz_add_ui(z, a, b)         _lmpz_aors_ui(z, a, b, 0)
-#define lmpz_add_mpn(z, a, bp, bn)   _lmpz_aors_mpn(z, a, bp, bn, 0)
+#define lmpz_add(z, a, b, pctx)            _lmpz_aors(z, a, b, 0, pctx)
+#define lmpz_add_ui(z, a, b, pctx)         _lmpz_aors_ui(z, a, b, 0, pctx)
+#define lmpz_add_mpn(z, a, bp, bn, pctx)   _lmpz_aors_mpn(z, a, bp, bn, 0, pctx)
 
-#define lmpz_sub(z, a, b)            _lmpz_aors(z, a, b, LMPZ_SIGN_BIT)
-#define lmpz_sub_ui(z, a, b)         _lmpz_aors_ui(z, a, b, LMPZ_SIGN_BIT)
-#define lmpz_sub_mpn(z, a, bp, bn)   _lmpz_aors_mpn(z, a, bp, bn, LMPZ_SIGN_BIT)
+#define lmpz_sub(z, a, b, pctx)            _lmpz_aors(z, a, b, LMPZ_SIGN_BIT, pctx)
+#define lmpz_sub_ui(z, a, b, pctx)         _lmpz_aors_ui(z, a, b, LMPZ_SIGN_BIT, pctx)
+#define lmpz_sub_mpn(z, a, bp, bn, pctx)   _lmpz_aors_mpn(z, a, bp, bn, LMPZ_SIGN_BIT, pctx)
 
-int lmpz_add_si(lmpz_t z, const lmpz_t a, slimb_t b);
-int lmpz_sub_si(lmpz_t z, const lmpz_t a, slimb_t b);
+void lmpz_add_si(lmpz_t z, const lmpz_t a, slimb_t b, const pctx_t *pctx);
+void lmpz_sub_si(lmpz_t z, const lmpz_t a, slimb_t b, const pctx_t *pctx);
 
-int lmpz_ui_sub(lmpz_t z, limb_t a, const lmpz_t b);
-int lmpz_mpn_sub(lmpz_t z, const limb_t *ap, size_t an, const lmpz_t b);
+void lmpz_ui_sub(lmpz_t z, limb_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_mpn_sub(lmpz_t z, const limb_t *ap, size_t an, const lmpz_t b, const pctx_t *pctx);
 
-int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sign_bit);
+void _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sign_bit, const pctx_t *pctx);
 
-int lmpz_addmul_ui(lmpz_t z, const lmpz_t a, limb_t b);
-int lmpz_submul_ui(lmpz_t z, const lmpz_t a, limb_t b);
-int lmpz_addmul_si(lmpz_t z, const lmpz_t a, slimb_t b);
-int lmpz_submul_si(lmpz_t z, const lmpz_t a, slimb_t b);
+void lmpz_addmul_ui(lmpz_t z, const lmpz_t a, limb_t b, const pctx_t *pctx);
+void lmpz_submul_ui(lmpz_t z, const lmpz_t a, limb_t b, const pctx_t *pctx);
+void lmpz_addmul_si(lmpz_t z, const lmpz_t a, slimb_t b, const pctx_t *pctx);
+void lmpz_submul_si(lmpz_t z, const lmpz_t a, slimb_t b, const pctx_t *pctx);
 
-int _lmpz_aorsmul(lmpz_t z, const lmpz_t a, const lmpz_t b, size_t sign_bit);
+void _lmpz_aorsmul(lmpz_t z, const lmpz_t a, const lmpz_t b, size_t sign_bit, const pctx_t *pctx);
 
-#define lmpz_addmul(z, a, b)   _lmpz_aorsmul(z, a, b, 0)
-#define lmpz_submul(z, a, b)   _lmpz_aorsmul(z, a, b, LMPZ_SIGN_BIT)
+#define lmpz_addmul(z, a, b, pctx)   _lmpz_aorsmul(z, a, b, 0, pctx)
+#define lmpz_submul(z, a, b, pctx)   _lmpz_aorsmul(z, a, b, LMPZ_SIGN_BIT, pctx)
 
-int _lmpz_mul_mpn_ui(lmpz_t z, size_t sign_bit, limb_t *ap, size_t an, limb_t b);
-int _lmpz_mul_mpn_mpn(lmpz_t z, size_t sign_bit, limb_t *ap, size_t an, limb_t *bp, size_t bn);
+void _lmpz_mul_mpn_ui(lmpz_t z, size_t sign_bit, limb_t *ap, size_t an, limb_t b, const pctx_t *pctx);
+void _lmpz_mul_mpn_mpn(lmpz_t z, size_t sign_bit, limb_t *ap, size_t an, limb_t *bp, size_t bn, const pctx_t *pctx);
 
-int _lmpz_mul_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit);
-int _lmpz_mul_mpn(lmpz_t z, const lmpz_t a, limb_t *bp, size_t bn, size_t sign_bit);
+void _lmpz_mul_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit, const pctx_t *pctx);
+void _lmpz_mul_mpn(lmpz_t z, const lmpz_t a, limb_t *bp, size_t bn, size_t sign_bit, const pctx_t *pctx);
 
-#define lmpz_mul_ui(z, a, b)        _lmpz_mul_ui(z, a, b, 0)
-#define lmpz_mul_mpn(z, a, bp, bn)  _lmpz_mul_mpn(z, a, bp, bn, 0)
+#define lmpz_mul_ui(z, a, b, pctx)        _lmpz_mul_ui(z, a, b, 0, pctx)
+#define lmpz_mul_mpn(z, a, bp, bn, pctx)  _lmpz_mul_mpn(z, a, bp, bn, 0, pctx)
 
-int lmpz_mul(lmpz_t z, const lmpz_t a, const lmpz_t b);
-int lmpz_mul_si(lmpz_t z, const lmpz_t a, slimb_t b);
+void lmpz_mul(lmpz_t z, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_mul_si(lmpz_t z, const lmpz_t a, slimb_t b, const pctx_t *pctx);
 
-int lmpz_sqr(lmpz_t z, const lmpz_t a);
+void lmpz_sqr(lmpz_t z, const lmpz_t a, const pctx_t *pctx);
 
 limb_t lmpz_tdiv_r_ui(const lmpz_t a, limb_t b);
 limb_t lmpz_fdiv_r_ui(const lmpz_t a, limb_t b);
 limb_t lmpz_cdiv_r_ui(const lmpz_t a, limb_t b);
 
-limb_t lmpz_tdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b);
-limb_t lmpz_fdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b);
-limb_t lmpz_cdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b);
+limb_t lmpz_tdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b, const pctx_t *pctx);
+limb_t lmpz_fdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b, const pctx_t *pctx);
+limb_t lmpz_cdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b, const pctx_t *pctx);
 
-int lmpz_tdiv_q_ui(lmpz_t q, const lmpz_t a, limb_t b);
-int lmpz_fdiv_q_ui(lmpz_t q, const lmpz_t a, limb_t b);
-int lmpz_cdiv_q_ui(lmpz_t q, const lmpz_t a, limb_t b);
+void lmpz_tdiv_q_ui(lmpz_t q, const lmpz_t a, limb_t b, const pctx_t *pctx);
+void lmpz_fdiv_q_ui(lmpz_t q, const lmpz_t a, limb_t b, const pctx_t *pctx);
+void lmpz_cdiv_q_ui(lmpz_t q, const lmpz_t a, limb_t b, const pctx_t *pctx);
 
-int lmpz_tdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b);
-int lmpz_fdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b);
-int lmpz_cdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b);
+void lmpz_tdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_fdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_cdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
 
-int lmpz_tdiv_q(lmpz_t q, const lmpz_t a, const lmpz_t b);
-int lmpz_fdiv_q(lmpz_t q, const lmpz_t a, const lmpz_t b);
-int lmpz_cdiv_q(lmpz_t q, const lmpz_t a, const lmpz_t b);
+void lmpz_tdiv_q(lmpz_t q, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_fdiv_q(lmpz_t q, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_cdiv_q(lmpz_t q, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
 
-int lmpz_tdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b);
-int lmpz_fdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b);
-int lmpz_cdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b);
+void lmpz_tdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_fdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_cdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
 
-int lmpz_divexact(lmpz_t q, const lmpz_t a, const lmpz_t b);
-int lmpz_divexact_ui(lmpz_t q, const lmpz_t a, limb_t b);
-int lmpz_divexact_by3(lmpz_t q, const lmpz_t a);
+void lmpz_divexact(lmpz_t q, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpz_divexact_ui(lmpz_t q, const lmpz_t a, limb_t b, const pctx_t *pctx);
+void lmpz_divexact_by3(lmpz_t q, const lmpz_t a, const pctx_t *pctx);
 
-int lmpz_gcd(lmpz_t g, const lmpz_t a, const lmpz_t b);
+void lmpz_gcd(lmpz_t g, const lmpz_t a, const lmpz_t b, const pctx_t *pctx);
 limb_t lmpz_gcd_ui(const lmpz_t a, limb_t b);
 
 /* ------ LMPQ ------ */
@@ -493,39 +492,39 @@ typedef lmpq lmpq_t[1];
 // memory
 
 void lmpq_init(lmpq_t q);
-void lmpq_clear(lmpq_t q);
+void lmpq_clear(lmpq_t q, const pctx_t *pctx);
 
 void lmpq_inits(lmpq_t q, ...);
-void lmpq_clears(lmpq_t q, ...);
+void lmpq_clears(const pctx_t *pctx, lmpq_t q, ...);
 
 void lmpq_swap(lmpq_t x, lmpq_t y);
 
 // set
 
-int lmpq_init_set(lmpq_t q, const lmpq_t a);
+void lmpq_init_set(lmpq_t q, const lmpq_t a, const pctx_t *pctx);
 void lmpq_init_set_si(lmpq_t q, slimb_t num, limb_t den);
 void lmpq_init_set_ui(lmpq_t q, limb_t num, limb_t den);
 
-int lmpq_set(lmpq_t q, const lmpq_t a);
-int lmpq_set_z(lmpq_t q, const lmpz_t a);
+void lmpq_set(lmpq_t q, const lmpq_t a, const pctx_t *pctx);
+void lmpq_set_z(lmpq_t q, const lmpz_t a, const pctx_t *pctx);
 void lmpq_set_si(lmpq_t q, slimb_t num, limb_t den);
 void lmpq_set_ui(lmpq_t q, limb_t num, limb_t den);
 
-#define lmpq_set_num(q, num) lmpz_set(lmpq_numref(q), num)
-#define lmpq_set_den(q, den) lmpz_set(lmpq_denref(q), den)
+#define lmpq_set_num(q, num, pctx) lmpz_set(lmpq_numref(q), num, pctx)
+#define lmpq_set_den(q, den, pctx) lmpz_set(lmpq_denref(q), den, pctx)
 
-int _lmpq_set_str(lmpz_t p, lmpz_t q, const char *str, int base);
-int lmpq_set_str(lmpq_t q, const char *str, int base);
+void _lmpq_set_str(lmpz_t p, lmpz_t q, const char *str, int base, const pctx_t *pctx);
+void lmpq_set_str(lmpq_t q, const char *str, int base, const pctx_t *pctx);
 
-int lmpq_canonicalize(lmpq_t q);
+void lmpq_canonicalize(lmpq_t q, const pctx_t *pctx);
 
 // get
 
 #define lmpq_get_num(q) ((const lmpz*)lmpq_numref(q))
 #define lmpq_get_den(q) ((const lmpz*)lmpq_denref(q))
 
-char *_lmpq_get_str(char *str, int base, const lmpz_t p, const lmpz_t q);
-char *lmpq_get_str(char *str, int base, const lmpq_t q);
+char *_lmpq_get_str(char *str, int base, const lmpz_t p, const lmpz_t q, const pctx_t *pctx);
+char *lmpq_get_str(char *str, int base, const lmpq_t q, const pctx_t *pctx);
 
 // cmp
 
@@ -545,45 +544,45 @@ int lmpq_is_pm1(const lmpq_t q);
 
 // aors
 
-int lmpq_neg(lmpq_t q, const lmpq_t a);
+void lmpq_neg(lmpq_t q, const lmpq_t a, const pctx_t *pctx);
 
-int _lmpq_aors(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq, size_t sign_bit);
-#define _lmpq_add(rp, rq, ap, aq, bp, bq)  _lmpq_aors(rp, rq, ap, aq, bp, bq, 0)
-#define _lmpq_sub(rp, rq, ap, aq, bp, bq)  _lmpq_aors(rp, rq, ap, aq, bp, bq, LMPZ_SIGN_BIT)
+void _lmpq_aors(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq, size_t sign_bit, const pctx_t *pctx);
+#define _lmpq_add(rp, rq, ap, aq, bp, bq, pctx)  _lmpq_aors(rp, rq, ap, aq, bp, bq, 0, pctx)
+#define _lmpq_sub(rp, rq, ap, aq, bp, bq, pctx)  _lmpq_aors(rp, rq, ap, aq, bp, bq, LMPZ_SIGN_BIT, pctx)
 
-int _lmpq_mul(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
-int _lmpq_div(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq);
+void _lmpq_mul(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq, const pctx_t *pctx);
+void _lmpq_div(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t bp, const lmpz_t bq, const pctx_t *pctx);
 
-int lmpq_add(lmpq_t r, const lmpq_t a, const lmpq_t b);
-int lmpq_sub(lmpq_t r, const lmpq_t a, const lmpq_t b);
-int lmpq_mul(lmpq_t r, const lmpq_t a, const lmpq_t b);
-int lmpq_div(lmpq_t r, const lmpq_t a, const lmpq_t b);
+void lmpq_add(lmpq_t r, const lmpq_t a, const lmpq_t b, const pctx_t *pctx);
+void lmpq_sub(lmpq_t r, const lmpq_t a, const lmpq_t b, const pctx_t *pctx);
+void lmpq_mul(lmpq_t r, const lmpq_t a, const lmpq_t b, const pctx_t *pctx);
+void lmpq_div(lmpq_t r, const lmpq_t a, const lmpq_t b, const pctx_t *pctx);
 
-int _lmpq_mul_ui(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, limb_t b);
-#define _lmpq_div_ui(rp, rq, ap, aq, b)  _lmpq_mul_ui(rq, rp, aq, ap, b)
+void _lmpq_mul_ui(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, limb_t b, const pctx_t *pctx);
+#define _lmpq_div_ui(rp, rq, ap, aq, b, pctx)  _lmpq_mul_ui(rq, rp, aq, ap, b, pctx)
 
-int lmpq_add_ui(lmpq_t r, const lmpq_t a, limb_t b);
-int lmpq_sub_ui(lmpq_t r, const lmpq_t a, limb_t b);
-int lmpq_mul_ui(lmpq_t r, const lmpq_t a, limb_t b);
-int lmpq_div_ui(lmpq_t r, const lmpq_t a, limb_t b);
+void lmpq_add_ui(lmpq_t r, const lmpq_t a, limb_t b, const pctx_t *pctx);
+void lmpq_sub_ui(lmpq_t r, const lmpq_t a, limb_t b, const pctx_t *pctx);
+void lmpq_mul_ui(lmpq_t r, const lmpq_t a, limb_t b, const pctx_t *pctx);
+void lmpq_div_ui(lmpq_t r, const lmpq_t a, limb_t b, const pctx_t *pctx);
 
-int _lmpq_mul_si(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, slimb_t b);
-int _lmpq_div_si(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, slimb_t b);
+void _lmpq_mul_si(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, slimb_t b, const pctx_t *pctx);
+void _lmpq_div_si(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, slimb_t b, const pctx_t *pctx);
 
-int lmpq_add_si(lmpq_t r, const lmpq_t a, slimb_t b);
-int lmpq_sub_si(lmpq_t r, const lmpq_t a, slimb_t b);
-int lmpq_mul_si(lmpq_t r, const lmpq_t a, slimb_t b);
-int lmpq_div_si(lmpq_t r, const lmpq_t a, slimb_t b);
+void lmpq_add_si(lmpq_t r, const lmpq_t a, slimb_t b, const pctx_t *pctx);
+void lmpq_sub_si(lmpq_t r, const lmpq_t a, slimb_t b, const pctx_t *pctx);
+void lmpq_mul_si(lmpq_t r, const lmpq_t a, slimb_t b, const pctx_t *pctx);
+void lmpq_div_si(lmpq_t r, const lmpq_t a, slimb_t b, const pctx_t *pctx);
 
-int _lmpq_mul_lmpz(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t b);
-int _lmpq_div_lmpz(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t b);
+void _lmpq_mul_lmpz(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t b, const pctx_t *pctx);
+void _lmpq_div_lmpz(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, const lmpz_t b, const pctx_t *pctx);
 
-int lmpq_add_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
-int lmpq_sub_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
-int lmpq_mul_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
-int lmpq_div_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b);
+void lmpq_add_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpq_sub_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpq_mul_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b, const pctx_t *pctx);
+void lmpq_div_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b, const pctx_t *pctx);
 
-int lmpq_sqr(lmpq_t r, const lmpq_t a);
+void lmpq_sqr(lmpq_t r, const lmpq_t a, const pctx_t *pctx);
 
 /* ------ LMPF ------ */
 

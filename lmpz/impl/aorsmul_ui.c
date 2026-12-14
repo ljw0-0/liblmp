@@ -1,11 +1,14 @@
 #include "lmp.h"
 #include "impl.h"
 
-int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sign_bit) {
-    if (!an || !b) return 0;
+void _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sign_bit, const pctx_t *pctx) {
+    if (!an || !b) return;
     an = lmpn_norm(ap, an);
-    if (!an) return 0;
-    if (an >= LMPN_MAX_LEN) return LMP_EOVERFLOW;
+    if (!an) return;
+    if (an >= LMPN_MAX_LEN) {
+        pctx->throw(LMP_EOVERFLOW, "integer multiplication size overflow");
+        return;
+    }
 
     size_t zn = lmpz_size(z);
     size_t zsign = lmpz_sign_bit(z);
@@ -14,8 +17,7 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
     limb_t ap_value = ap_is_z ? ap[0] : 0;
 
     if (zn <= 1) {
-        int r = lmpz_reserve(z, an + 1);
-        if (unlikely(r)) return r;
+        lmpz_reserve(z, an + 1, pctx);
 
         limb_t *zp = lmpz_getptr(z);
         if (ap_is_z && zn == 1) ap = &ap_value;
@@ -35,14 +37,16 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
         } else {
             z->size = 0;
         }
-        return 0;
+        return;
     }
 
     if (zsign == sign_bit) {
         size_t n = zn > an ? zn : an;
-        if (n >= LMPN_MAX_LEN) return LMP_EOVERFLOW;
-        int r = lmpz_reserve(z, n + 1);
-        if (unlikely(r)) return r;
+        if (n >= LMPN_MAX_LEN) {
+            pctx->throw(LMP_EOVERFLOW, "integer multiplication size overflow");
+            return;
+        }
+        lmpz_reserve(z, n + 1, pctx);
 
         limb_t *zp = lmpz_getptr(z);
         if (ap_is_z) ap = zp;
@@ -62,12 +66,11 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
             zp[an] = top + carry;
             z->size = lmpz_gen_size(an + !!zp[an], zsign);
         }
-        return 0;
+        return;
     }
 
     size_t n = zn > an + 1 ? zn : an + 1;
-    int r = lmpz_reserve(z, n);
-    if (unlikely(r)) return r;
+    lmpz_reserve(z, n, pctx);
 
     limb_t *zp = lmpz_getptr(z);
     if (ap_is_z) ap = zp;
@@ -77,5 +80,4 @@ int _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sig
     size_t result_sign = underflow ? sign_bit : zsign;
     if (underflow) lmpn_neg(zp, zp, n);
     z->size = lmpz_gen_size(lmpn_norm(zp, n), result_sign);
-    return 0;
 }

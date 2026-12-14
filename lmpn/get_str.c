@@ -218,11 +218,10 @@ size_t lmpn_get_str_ws(unsigned char *str, const limb_t *a, size_t n, int base, 
     return lmpn_get_str_impl(str, a, n, base, ws);
 }
 
-size_t lmpn_get_str(unsigned char *str, const limb_t *a, size_t n, int base) {
+size_t lmpn_get_str(unsigned char *str, const limb_t *a, size_t n, int base, const pctx_t *pctx) {
     size_t ws_size = lmpn_get_str_ws_size(n, base);
     limb_t *ws = ws_size ? lmpn_alloc(ws_size) : NULL;
-    if (unlikely(ws_size && !ws)) return 0;
     size_t len = lmpn_get_str_ws(str, a, n, base, ws);
-    free(ws);
+    if (ws) pctx->free(ws);
     return len;
 }

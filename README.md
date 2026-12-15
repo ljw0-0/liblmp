@@ -43,11 +43,6 @@ int main(void) {
     lmpz_init_set_ui(value, 123);
 
     char *text = lmpz_get_str(NULL, 10, value, &pctx);
-    if (!text) {
-        lmpz_clear(value, &pctx);
-        return EXIT_FAILURE;
-    }
-
     puts(text);
     pctx.free(text);
     lmpz_clear(value, &pctx);
@@ -74,7 +69,9 @@ xmake install -o /path/to/lmp-prefix
 ```
 
 Use `-k shared` instead to build a shared library. The prefix can be anywhere;
-pass its actual path to each consuming project.
+pass its actual path to each consuming project. The repository's `pctx.h` is
+not included in the liblmp installation; keep it synchronized with the
+corresponding header in the separate pctx project.
 
 For an independent xmake project, set `LMP_PREFIX` to that prefix and add the
 library to the application target:
@@ -87,6 +84,7 @@ target("app")
     set_kind("binary")
     add_files("src/*.c")
     add_includedirs(path.join(lmp_prefix, "include"))
+    add_includedirs("/path/to/pctx/include")
     add_linkdirs(path.join(lmp_prefix, "lib"))
     add_links("lmp")
     if not is_plat("windows") then
@@ -94,10 +92,11 @@ target("app")
     end
 ```
 
-Build with `LMP_PREFIX=/path/to/lmp-prefix xmake`. Installation also generates
-CMake and pkg-config import metadata. With a shared build, ensure the runtime
-loader can find the installed library (for example, set `LD_LIBRARY_PATH` on
-Linux).
+Build with `LMP_PREFIX=/path/to/lmp-prefix xmake`. Provide the include
+directory containing a compatible `pctx.h` from the pctx project. Installation
+also generates CMake and pkg-config import metadata. With a shared build, ensure
+the runtime loader can find the installed library (for example, set
+`LD_LIBRARY_PATH` on Linux).
 
 ## Create an xmake package
 

@@ -7,7 +7,7 @@ target("lmp")
     add_includedirs(".", "limb", "lmpn")
     add_includedirs(".", {public = true})
     
-    add_headerfiles("lmp.h", "pctx.h")
+    add_headerfiles("lmp.h")
 
     add_rules("utils.install.cmake_importfiles")
     

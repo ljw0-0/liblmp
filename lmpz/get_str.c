@@ -1,7 +1,5 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <inttypes.h>
 
 char *lmpz_get_str(char *str, int base, const lmpz_t z) {

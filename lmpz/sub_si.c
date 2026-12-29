@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpz_sub_si(lmpz_t z, const lmpz_t a, slimb_t b) {
     if (b >= 0) lmpz_sub_ui(z, a, b);

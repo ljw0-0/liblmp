@@ -1,5 +1,6 @@
 #ifndef LMP_IMPL_H
 #define LMP_IMPL_H
+#include "lmp.h"
 #include <stdint.h>
 
 extern void *(*light_malloc)(size_t);

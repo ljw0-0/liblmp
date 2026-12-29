@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void lmpz_divexact_ui(lmpz_t q, const lmpz_t a, limb_t b) {
     if (lmpz_size(a) <= 1) {

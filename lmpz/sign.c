@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 int lmpz_sign(lmpz_t z) {
     #ifdef SIZE_WIDTH

@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void _lmpz_mul_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit) {
     if (lmpz_is_zero(a) || !b) {

@@ -6,28 +6,23 @@ Multi‑Precision Computing
 Include `lmp.h` and initialize an `lmpz_t` before using it:
 
 ```c
-#include <lmp.h>
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-
-static void *alloc(size_t size) {
+static void *my_malloc(size_t size) {
     void *ptr = malloc(size);
     if (!ptr) abort();
     return ptr;
 }
 
-static void *realloc_mem(void *ptr, size_t size) {
+static void *my_realloc(void *ptr, size_t size) {
     void *resized = realloc(ptr, size);
     if (!resized) abort();
     return resized;
 }
 
-static void free_mem(void *ptr) {
+static void my_free(void *ptr) {
     free(ptr);
 }
 
-static void throw_error(int code, const char *format, ...) {
+static void my_throw(int code, const char *format, ...) {
     va_list args;
     fprintf(stderr, "liblmp error %d: ", code);
     va_start(args, format);
@@ -37,25 +32,33 @@ static void throw_error(int code, const char *format, ...) {
     abort();
 }
 
+/* Memory and error callbacks. The user must define these four symbols.
+ * Contract:
+ *   - light_malloc/realloc/free: allocation callbacks. They must not return NULL
+ *     on failure; on failure they should call light_throw or abort/longjmp.
+ *   - light_throw: called on library-detected errors (e.g. LMP_ENOMEM, LMP_EDIVZERO).
+ *     It must not return to the caller.
+ */
+
+void *(*light_malloc)(size_t) = my_malloc;
+void *(*light_realloc)(void *, size_t) = my_realloc;
+void (*light_free)(void *) = my_free;
+void (*light_throw)(int, const char *, ...) = my_throw;
+
 int main(void) {
-    pctx_t pctx = {alloc, realloc_mem, free_mem, throw_error};
     lmpz_t value;
     lmpz_init_set_ui(value, 123);
 
-    char *text = lmpz_get_str(NULL, 10, value, &pctx);
+    char *text = lmpz_get_str(NULL, 10, value);
     puts(text);
-    pctx.free(text);
-    lmpz_clear(value, &pctx);
+    light_free(text);
+    lmpz_clear(value);
     return EXIT_SUCCESS;
 }
 ```
 
-This prints `123`. Allocation-using APIs take a `const pctx_t *` as their last
-argument. Allocation failures are handled by the context callbacks, and
-reported library errors are sent to `throw`. A string returned by
-`lmpz_get_str(NULL, ...)` is allocated by the context and must be released with
-its `free` callback. Clear each initialized value with `lmpz_clear` and the
-same context.
+This prints `123`. Allocators and error handler can be replaced with custom implementations.
+
 
 ## Install
 

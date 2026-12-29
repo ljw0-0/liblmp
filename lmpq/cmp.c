@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 int lmpq_cmp(const lmpq_t a, const lmpq_t b) {
     return _lmpq_cmp(

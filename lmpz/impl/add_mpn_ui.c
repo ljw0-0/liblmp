@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void _lmpz_add_mpn_ui(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, limb_t b) {
     int ap_is_z = ap == lmpz_getptr(z);

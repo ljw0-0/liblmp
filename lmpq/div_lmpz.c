@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpq_div_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b) {
     if (lmpz_is_zero(b)) {

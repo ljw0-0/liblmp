@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void _lmpz_add_mpn_mpn(lmpz_t z, size_t sign_bit, const limb_t *ap, size_t an, const limb_t *bp, size_t bn) {
     lmpz_reserve(z, an+1);

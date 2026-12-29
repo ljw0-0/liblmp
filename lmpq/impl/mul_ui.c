@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void _lmpq_mul_ui(lmpz_t rp, lmpz_t rq, const lmpz_t ap, const lmpz_t aq, limb_t b) {
     limb_t d;

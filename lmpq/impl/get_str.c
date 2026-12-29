@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <string.h>
 
 char *_lmpq_get_str(char *str, int base, const lmpz_t p, const lmpz_t q) {

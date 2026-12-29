@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpq_add(lmpq_t r, const lmpq_t a, const lmpq_t b) {
     _lmpq_add(lmpq_numref(r), lmpq_denref(r),

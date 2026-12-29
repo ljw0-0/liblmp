@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void _lmpz_mul_mpn(lmpz_t z, const lmpz_t a, limb_t *bp, size_t bn, size_t sign_bit) {
     if (lmpz_is_zero(a) || !bn) {

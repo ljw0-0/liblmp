@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpz_init(lmpz_t z) {
     z->alloc = 0;

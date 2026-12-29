@@ -1,6 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
-#include <stdlib.h>
+#include "lmp-impl.h"
 
 void lmpz_init_reserve(lmpz_t z, size_t n) {
     if (unlikely(n > LMPN_MAX_LEN)) {

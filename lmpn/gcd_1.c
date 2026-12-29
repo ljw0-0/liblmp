@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <assert.h>
 
 limb_t lmpn_gcd_1(const limb_t *a, size_t n, limb_t b) {

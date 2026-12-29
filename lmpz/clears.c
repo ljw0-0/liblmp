@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <stdarg.h>
 
 void lmpz_clears(lmpz_t z, ...) {

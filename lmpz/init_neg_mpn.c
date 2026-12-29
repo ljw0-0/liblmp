@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include "string.h"
 
 void lmpz_init_neg_mpn(lmpz_t z, const limb_t *ap, size_t an) {

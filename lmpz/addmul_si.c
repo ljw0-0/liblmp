@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void lmpz_addmul_si(lmpz_t z, const lmpz_t a, slimb_t b) {
     size_t an = lmpz_size(a);

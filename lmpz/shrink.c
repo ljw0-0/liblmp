@@ -1,6 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
-#include <stdlib.h>
+#include "lmp-impl.h"
 
 void lmpz_shrink(lmpz_t z) {
     if (likely(lmpz_size(z) < lmpz_cap(z))) {

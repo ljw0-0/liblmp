@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void lmpq_canonicalize(lmpq_t q) {
     lmpz_t g;

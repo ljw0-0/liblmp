@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <assert.h>
 
 /* ------ log2(base) 的 20 位定点表 ------ */

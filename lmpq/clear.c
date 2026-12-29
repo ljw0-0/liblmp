@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpq_clear(lmpq_t q) {
     lmpz_clear(lmpq_numref(q));

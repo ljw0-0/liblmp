@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <string.h>
 
 void lmpz_init_set(lmpz_t z, const lmpz_t a) {

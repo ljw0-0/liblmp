@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <stdarg.h>
 
 void lmpz_inits(lmpz_t z, ...) {

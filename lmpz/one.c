@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpz_one(lmpz_t z) {
     z->size = 1;

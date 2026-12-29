@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpn_neg(limb_t *b, const limb_t *a, size_t n) {
     int carry = 1;

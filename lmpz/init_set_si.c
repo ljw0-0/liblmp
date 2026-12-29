@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpz_init_set_si(lmpz_t z, slimb_t a) {
     if (a >= 0) lmpz_init_set_ui(z, a);

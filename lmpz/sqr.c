@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpz_sqr(lmpz_t z, const lmpz_t a) {
     size_t sz;

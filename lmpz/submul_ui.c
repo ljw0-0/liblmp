@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void lmpz_submul_ui(lmpz_t z, const lmpz_t a, limb_t b) {
     size_t an = lmpz_size(a);

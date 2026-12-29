@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 limb_t lmpz_tdiv_qr_ui(lmpz_t q, const lmpz_t a, limb_t b) {
     if (unlikely(!b)) {

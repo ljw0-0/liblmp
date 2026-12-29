@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 static void lmpz_fcdiv_q_ui(lmpz_t q, const lmpz_t a, limb_t b, size_t sign_bit) {
     if (unlikely(!b)) {

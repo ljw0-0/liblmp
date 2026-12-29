@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpq_add_lmpz(lmpq_t r, const lmpq_t a, const lmpz_t b) {
     lmpz_t product;

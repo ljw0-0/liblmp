@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void _lmpz_aors_ui(lmpz_t z, const lmpz_t a, limb_t b, size_t sign_bit) {
     size_t an = lmpz_size(a), asign = lmpz_sign_bit(a);

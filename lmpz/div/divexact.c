@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <assert.h>
 
 void lmpz_divexact(lmpz_t q, const lmpz_t a, const lmpz_t b) {

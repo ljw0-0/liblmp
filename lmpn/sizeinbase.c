@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <math.h>
 
 size_t lmpn_sizeinbase(const limb_t *a, size_t n, int base) {

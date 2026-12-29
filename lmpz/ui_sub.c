@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpz_ui_sub(lmpz_t z, limb_t a, const lmpz_t b) {
     limb_t bl;

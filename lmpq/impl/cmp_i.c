@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <assert.h>
 
 static int cmp(const limb_t *pp, size_t pn, const limb_t *qp, size_t qn, limb_t b) {

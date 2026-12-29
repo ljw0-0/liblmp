@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void lmpz_tdiv_r(lmpz_t r, const lmpz_t a, const lmpz_t b) {
     if (unlikely(lmpz_is_zero(b))) {

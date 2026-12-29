@@ -1,7 +1,5 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <string.h>
-#include <stdlib.h>
 
 void _lmpq_set_str(lmpz_t p, lmpz_t q, const char *str, int base) {
     char *tmp, *pos=strchr(str, '/');

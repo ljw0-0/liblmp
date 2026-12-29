@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <assert.h>
 
 void lmpn_divexact_by3(limb_t *q, const limb_t *a, size_t n) {

@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpq_div(lmpq_t r, const lmpq_t a, const lmpq_t b) {
     if (lmpz_is_zero(lmpq_numref(b))) {

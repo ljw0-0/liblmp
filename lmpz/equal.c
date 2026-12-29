@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <string.h>
 
 int lmpz_equal(const lmpz_t a, const lmpz_t b) {

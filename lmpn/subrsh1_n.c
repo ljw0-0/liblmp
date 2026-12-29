@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 int lmpn_subrsh1_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n) {
     int borrow = 0;

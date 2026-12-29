@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpq_init(lmpq_t q) {
     lmpz_init(lmpq_numref(q));

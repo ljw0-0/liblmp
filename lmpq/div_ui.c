@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 void lmpq_div_ui(lmpq_t r, const lmpq_t a, limb_t b) {
     if (!b) {

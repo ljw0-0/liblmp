@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 int lmpn_cmp(const limb_t *a, const limb_t *b, size_t n) {
     a += n-1;

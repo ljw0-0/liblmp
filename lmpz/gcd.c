@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <string.h>
 
 void lmpz_gcd(lmpz_t g, const lmpz_t a, const lmpz_t b) {

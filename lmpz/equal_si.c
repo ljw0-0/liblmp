@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 int lmpz_equal_si(const lmpz_t a, slimb_t b) {
     if (lmpz_size(a) > 1) return 0;

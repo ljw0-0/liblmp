@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 int lmpz_cmp(const lmpz_t a, const lmpz_t b) {
     if (a == b) return 0;

@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <assert.h>
 #include <string.h>
 #include <limits.h>

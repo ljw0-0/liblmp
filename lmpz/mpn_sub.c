@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 
 void lmpz_mpn_sub(lmpz_t z, const limb_t *ap, size_t an, const lmpz_t b) {
     if (lmpz_sign_bit(b)) return lmpz_add_mpn(z, b, ap, an);

@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 limb_t lmpn_div_qr_1(limb_t *q, const limb_t *a, size_t n, limb_t b) {
     limb_t hi=0;

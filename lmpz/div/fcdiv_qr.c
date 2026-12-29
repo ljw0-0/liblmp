@@ -1,5 +1,4 @@
-#include "lmp.h"
-#include "impl.h"
+#include "lmp-impl.h"
 #include <assert.h>
 
 static void lmpz_fcdiv_qr(lmpz_t q, lmpz_t r, const lmpz_t a, const lmpz_t b, size_t sign_bit) {

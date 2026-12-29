@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 
 int lmpz_cmp_ui(const lmpz_t a, limb_t b) {
     if (lmpz_sign_bit(a)) return -1;

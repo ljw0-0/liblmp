@@ -1,4 +1,4 @@
-#include "lmp.h"
+#include "lmp-impl.h"
 #include <assert.h>
 
 int lmpn_sub(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {

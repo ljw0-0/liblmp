@@ -1233,7 +1233,7 @@ void lmpn_sqr_ws(limb_t *c, const limb_t *a, size_t n, limb_t *ws) {
     }
 }
 
-void lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n, const pctx_t *pctx) {
+void lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n) {
     size_t sz = lmpn_mul_n_ws_size(n);
     const limb_t *aa = a, *bb = b;
     limb_t *tmp = NULL, *ws = NULL;
@@ -1247,12 +1247,12 @@ void lmpn_mul_n(limb_t *c, const limb_t *a, const limb_t *b, size_t n, const pct
         ws = lmpn_alloc(sz);
     }
     lmpn_mul_n_ws(c, aa, bb, n, ws);
-    if (ws) pctx->free(ws);
-    if (tmp) pctx->free(tmp);
+    if (ws) light_free(ws);
+    if (tmp) light_free(tmp);
 }
 
 
-void lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+void lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t sz = lmpn_mul_ws_size(n, m);
     const limb_t *aa = a, *bb = b;
     limb_t *tmp = NULL, *ws = NULL;
@@ -1268,11 +1268,11 @@ void lmpn_mul(limb_t *c, const limb_t *a, size_t n, const limb_t *b, size_t m, c
         ws = lmpn_alloc(sz);
     }
     lmpn_mul_ws(c, aa, n, bb, m, ws);
-    if (ws) pctx->free(ws);
-    if (tmp) pctx->free(tmp);
+    if (ws) light_free(ws);
+    if (tmp) light_free(tmp);
 }
 
-void lmpn_sqr(limb_t *c, const limb_t *a, size_t n, const pctx_t *pctx) {
+void lmpn_sqr(limb_t *c, const limb_t *a, size_t n) {
     size_t sz = lmpn_sqr_ws_size(n);
     limb_t *ws = sz ? lmpn_alloc(sz) : NULL;
     const limb_t *aa = a;
@@ -1283,6 +1283,6 @@ void lmpn_sqr(limb_t *c, const limb_t *a, size_t n, const pctx_t *pctx) {
         aa = tmp;
     }
     lmpn_sqr_ws(c, aa, n, ws);
-    if (ws) pctx->free(ws);
-    if (tmp) pctx->free(tmp);
+    if (ws) light_free(ws);
+    if (tmp) light_free(tmp);
 }

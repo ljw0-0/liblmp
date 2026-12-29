@@ -2,11 +2,11 @@
 #include "impl.h"
 #include <stdlib.h>
 
-void lmpz_shrink(lmpz_t z, const pctx_t *pctx) {
+void lmpz_shrink(lmpz_t z) {
     if (likely(lmpz_size(z) < lmpz_cap(z))) {
         if (lmpz_size(z) <= 1) {
             limb_t val = lmpz_at(z, 0);
-            pctx->free(lmpz_getptr(z));
+            light_free(lmpz_getptr(z));
             z->alloc = 0;
             z->limb = val;
         } else {

@@ -2,15 +2,9 @@
 #define LIBPCTX_H
 #include <stddef.h>
 
-typedef struct {
-    void *(*alloc)(size_t);
-    void *(*realloc)(void *, size_t);
-    void (*free)(void *);
-#ifdef __cplusplus
-    void (*throw_)(int, const char *, ...);
-#else
-    void (*throw)(int, const char *, ...);
-#endif
-} pctx_t;
+extern void *(*light_alloc)(size_t);
+extern void *(*light_realloc)(void *, size_t);
+extern void (*light_free)(void *);
+extern void (*light_throw)(int, const char *, ...);
 
 #endif /* LIBPCTX_H */

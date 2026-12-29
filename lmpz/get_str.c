@@ -4,12 +4,12 @@
 #include <stdlib.h>
 #include <inttypes.h>
 
-char *lmpz_get_str(char *str, int base, const lmpz_t z, const pctx_t *pctx) {
+char *lmpz_get_str(char *str, int base, const lmpz_t z) {
     if (unlikely(base >= 63 || base < -36 || base == -1 || base == 0 || base == 1)) return NULL;
     char is_alloc, *d; // 用作 bool
     if (!str) {
         size_t len = lmpz_sizeinbase(z, base) + 1 + !!(z->size & LMPZ_SIGN_BIT);
-        str = pctx->alloc(len);
+        str = light_malloc(len);
         is_alloc = 1;
     } else is_alloc = 0;
     d = str;
@@ -89,9 +89,9 @@ char *lmpz_get_str(char *str, int base, const lmpz_t z, const pctx_t *pctx) {
         size_t sz;
         if (base > 1) {if (base <= 36) conv = "0123456789abcdefghijklmnopqrstuvwxyz";}
         else if (base >= -36) base = -base;
-        sz = lmpn_get_str((unsigned char *)d, lmpz_getptr(z), lmpz_size(z), base, pctx);
+        sz = lmpn_get_str((unsigned char *)d, lmpz_getptr(z), lmpz_size(z), base);
         if (sz == 0) {
-            if (is_alloc) pctx->free(str);
+            if (is_alloc) light_free(str);
             return NULL;
         }
         for (size_t i=0;i<sz;++i) d[i] = conv[(unsigned char)d[i]];

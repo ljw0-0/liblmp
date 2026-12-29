@@ -3,13 +3,13 @@
 #include <ctype.h>
 #include <string.h>
 
-void lmpz_set_str(lmpz_t z, const char *str, int base, const pctx_t *pctx) {
+void lmpz_set_str(lmpz_t z, const char *str, int base) {
     int base_gt_36 = base > 36 ? 26 : 0;
     size_t len, j = 0, size, sgn = 0;
     unsigned char *tmp;
 
     if (unlikely(base > 62 || base == 1 || base < 0)) {
-        pctx->throw(LMP_EBASE, "invalid integer string base");
+        light_throw(LMP_EBASE, "invalid integer string base");
         return;
     }
     while (isspace(*str)) ++str;
@@ -23,7 +23,7 @@ void lmpz_set_str(lmpz_t z, const char *str, int base, const pctx_t *pctx) {
         ++str;
     } else if (*str == '+') ++str;
     if (unlikely(!isalnum(*str))) {
-        pctx->throw(LMP_EPARSE, "invalid integer string");
+        light_throw(LMP_EPARSE, "invalid integer string");
         return;
     }
     if (*str == '\0') goto zero;
@@ -46,18 +46,18 @@ void lmpz_set_str(lmpz_t z, const char *str, int base, const pctx_t *pctx) {
     if (*str == '\0') goto zero;
     while (isspace(*str)) ++str;
     if (unlikely(*str == '_')) {
-        pctx->throw(LMP_EPARSE, "invalid integer string");
+        light_throw(LMP_EPARSE, "invalid integer string");
         return;
     }
     len = strlen(str);
     while (len && isspace((unsigned char)str[len - 1])) --len;
     if (!len) goto zero;
     if (unlikely(*str == '_')) {
-        pctx->throw(LMP_EPARSE, "invalid integer string");
+        light_throw(LMP_EPARSE, "invalid integer string");
         return;
     }
 
-    tmp = pctx->alloc(len);
+    tmp = light_malloc(len);
 
     do {
         char c = *str;
@@ -129,8 +129,8 @@ void lmpz_set_str(lmpz_t z, const char *str, int base, const pctx_t *pctx) {
             CASE('y', 34 + base_gt_36)
             CASE('z', 35 + base_gt_36)
             default:
-                pctx->free(tmp);
-                pctx->throw(LMP_EPARSE, "invalid digit in integer string");
+                light_free(tmp);
+                light_throw(LMP_EPARSE, "invalid digit in integer string");
                 return;
             #undef CASE
         }
@@ -146,10 +146,10 @@ void lmpz_set_str(lmpz_t z, const char *str, int base, const pctx_t *pctx) {
        * logB(base)*(j-1)-1 < n < logB(base)*j
     */
 
-    lmpz_reserve(z, lmpn_limbs_for_digits(j, base)+1, pctx);
+    lmpz_reserve(z, lmpn_limbs_for_digits(j, base)+1);
 
-    size = lmpn_set_str(lmpz_limbs(z), tmp, j, base, pctx);
-    pctx->free(tmp);
+    size = lmpn_set_str(lmpz_limbs(z), tmp, j, base);
+    light_free(tmp);
 
     z->size = size | sgn;
 }

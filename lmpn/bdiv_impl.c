@@ -135,12 +135,12 @@ void _lmpn_bdiv_q_ws(limb_t *q, limb_t *a, size_t n,
     memset(a, 0, n * sizeof(limb_t));
 }
 
-void _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m, const pctx_t *pctx) {
+void _lmpn_bdiv_q(limb_t *q, limb_t *a, size_t n, const limb_t *b, size_t m) {
     size_t ws_size;
     limb_t *ws;
     assert(n >= m && m > 0 && (b[0] & 1));
     ws_size = _lmpn_bdiv_q_ws_size(n, m);
     ws = ws_size ? lmpn_alloc(ws_size) : NULL;
     _lmpn_bdiv_q_ws(q, a, n, b, m, ws);
-    if (ws) pctx->free(ws);
+    if (ws) light_free(ws);
 }

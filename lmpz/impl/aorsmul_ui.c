@@ -1,12 +1,12 @@
 #include "lmp.h"
 #include "impl.h"
 
-void _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sign_bit, const pctx_t *pctx) {
+void _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t sign_bit) {
     if (!an || !b) return;
     an = lmpn_norm(ap, an);
     if (!an) return;
     if (an >= LMPN_MAX_LEN) {
-        pctx->throw(LMP_EOVERFLOW, "integer multiplication size overflow");
+        light_throw(LMP_EOVERFLOW, "integer multiplication size overflow");
         return;
     }
 
@@ -17,7 +17,7 @@ void _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t si
     limb_t ap_value = ap_is_z ? ap[0] : 0;
 
     if (zn <= 1) {
-        lmpz_reserve(z, an + 1, pctx);
+        lmpz_reserve(z, an + 1);
 
         limb_t *zp = lmpz_getptr(z);
         if (ap_is_z && zn == 1) ap = &ap_value;
@@ -43,10 +43,10 @@ void _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t si
     if (zsign == sign_bit) {
         size_t n = zn > an ? zn : an;
         if (n >= LMPN_MAX_LEN) {
-            pctx->throw(LMP_EOVERFLOW, "integer multiplication size overflow");
+            light_throw(LMP_EOVERFLOW, "integer multiplication size overflow");
             return;
         }
-        lmpz_reserve(z, n + 1, pctx);
+        lmpz_reserve(z, n + 1);
 
         limb_t *zp = lmpz_getptr(z);
         if (ap_is_z) ap = zp;
@@ -70,7 +70,7 @@ void _lmpz_aorsmul_ui(lmpz_t z, const limb_t *ap, size_t an, limb_t b, size_t si
     }
 
     size_t n = zn > an + 1 ? zn : an + 1;
-    lmpz_reserve(z, n, pctx);
+    lmpz_reserve(z, n);
 
     limb_t *zp = lmpz_getptr(z);
     if (ap_is_z) ap = zp;

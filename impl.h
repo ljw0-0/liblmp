@@ -5,7 +5,7 @@
 extern void *(*light_malloc)(size_t);
 extern void *(*light_realloc)(void *, size_t);
 extern void (*light_free)(void *);
-extern void (*)(int, const char *, ...);
+extern void (*light_throw)(int, const char *, ...);
 
 #if __STDC_VERSION__ < 202311L
 # if SIZE_MAX == 0xFFFFFFFFFFFFFFFF

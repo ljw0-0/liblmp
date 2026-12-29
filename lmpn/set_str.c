@@ -89,7 +89,15 @@ static size_t lmpn_set_str_dc(limb_t *a, const unsigned char *str, size_t str_le
     return _lmpn_set_str_dc(a, str, str_len, base, pow, rec_ws);
 }
 
-static size_t lmpn_set_str_impl(limb_t *a, const unsigned char *str, size_t str_len, int base, limb_t *ws) {
+size_t lmpn_set_str_ws_size(size_t str_len, int base) {
+    assert(base > 1 && base <= UCHAR_MAX + 1);
+    if (str_len < SET_STR_THRESHOLD || !(base & (base - 1))) return 0;
+    size_t power_cap = 2 * str_len + 2 * SIZE_WIDTH + 8;
+    size_t rec_ws = (SIZE_WIDTH + 1) * (str_len + 1) + lmpn_mul_ws_size(2 * str_len + 1, str_len + 1);
+    return power_cap + lmpn_mul_n_ws_size(str_len + 2) + rec_ws;
+}
+
+size_t lmpn_set_str_ws(limb_t *a, const unsigned char *str, size_t str_len, int base, limb_t *ws) {
     while (str_len && !*str) {
         --str_len;
         ++str;
@@ -115,18 +123,6 @@ static size_t lmpn_set_str_impl(limb_t *a, const unsigned char *str, size_t str_
         return lmpn_norm(a, n);
     }
     return str_len < SET_STR_THRESHOLD ? lmpn_set_str_basic(a, str, str_len, base) : lmpn_set_str_dc(a, str, str_len, base, ws);
-}
-
-size_t lmpn_set_str_ws_size(size_t str_len, int base) {
-    assert(base > 1 && base <= UCHAR_MAX + 1);
-    if (str_len < SET_STR_THRESHOLD || !(base & (base - 1))) return 0;
-    size_t power_cap = 2 * str_len + 2 * SIZE_WIDTH + 8;
-    size_t rec_ws = (SIZE_WIDTH + 1) * (str_len + 1) + lmpn_mul_ws_size(2 * str_len + 1, str_len + 1);
-    return power_cap + lmpn_mul_n_ws_size(str_len + 2) + rec_ws;
-}
-
-size_t lmpn_set_str_ws(limb_t *a, const unsigned char *str, size_t str_len, int base, limb_t *ws) {
-    return lmpn_set_str_impl(a, str, str_len, base, ws);
 }
 
 size_t lmpn_set_str(limb_t *a, const unsigned char *str, size_t str_len, int base) {

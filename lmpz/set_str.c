@@ -133,6 +133,11 @@ void lmpz_set_str(lmpz_t z, const char *str, int base) {
                 return;
             #undef CASE
         }
+        if (unlikely(val >= base)) {
+            light_free(tmp);
+            light_throw(LMP_EPARSE, "invalid digit in integer string");
+            return;
+        }
         tmp[j] = val;
         ++j;
         end:

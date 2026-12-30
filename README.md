@@ -3,9 +3,19 @@ Multi‑Precision Computing
 
 ## Getting started
 
-Include `lmp.h` and initialize an `lmpz_t` before using it:
+Include `lmp.h`. `liblmp` does not define the four global function pointers
+`light_malloc`, `light_realloc`, `light_free`, and `light_throw`; the host
+program must define them before using any allocation-using API. The allocation
+callbacks must not return `NULL` on failure; their failure behavior is up to the
+implementation (`abort`, `longjmp`, `exit`, etc.). Library-detected errors are
+reported through `light_throw`.
 
 ```c
+#include <lmp.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+
 static void *my_malloc(size_t size) {
     void *ptr = malloc(size);
     if (!ptr) abort();
@@ -32,20 +42,12 @@ static void my_throw(int code, const char *format, ...) {
     abort();
 }
 
-/* Memory and error callbacks. The user must define these four symbols.
- * Contract:
- *   - light_malloc/realloc/free: allocation callbacks. They must not return NULL
- *     on failure; on failure they should call light_throw or abort/longjmp.
- *   - light_throw: called on library-detected errors (e.g. LMP_ENOMEM, LMP_EDIVZERO).
- *     It must not return to the caller.
- */
-
-void *(*light_malloc)(size_t) = my_malloc;
-void *(*light_realloc)(void *, size_t) = my_realloc;
-void (*light_free)(void *) = my_free;
-void (*light_throw)(int, const char *, ...) = my_throw;
-
 int main(void) {
+    light_malloc = my_malloc;
+    light_realloc = my_realloc;
+    light_free = my_free;
+    light_throw = my_throw;
+
     lmpz_t value;
     lmpz_init_set_ui(value, 123);
 
@@ -57,8 +59,14 @@ int main(void) {
 }
 ```
 
-This prints `123`. Allocators and error handler can be replaced with custom implementations.
+This prints `123`. Allocation goes through `light_malloc`,
+`light_realloc`, and `light_free`. A string returned by
+`lmpz_get_str(NULL, ...)` is allocated by `light_malloc` and must be released
+with `light_free`. Clear each initialized value with `lmpz_clear`.
 
+For a shared build, the executable must export the four symbols (for example
+with `-rdynamic` on Linux) or the loader will report undefined symbols. A
+static build resolves them at link time.
 
 ## Install
 
@@ -72,9 +80,7 @@ xmake install -o /path/to/lmp-prefix
 ```
 
 Use `-k shared` instead to build a shared library. The prefix can be anywhere;
-pass its actual path to each consuming project. The repository's `pctx.h` is
-not included in the liblmp installation; keep it synchronized with the
-corresponding header in the separate pctx project.
+pass its actual path to each consuming project.
 
 For an independent xmake project, set `LMP_PREFIX` to that prefix and add the
 library to the application target:
@@ -87,7 +93,6 @@ target("app")
     set_kind("binary")
     add_files("src/*.c")
     add_includedirs(path.join(lmp_prefix, "include"))
-    add_includedirs("/path/to/pctx/include")
     add_linkdirs(path.join(lmp_prefix, "lib"))
     add_links("lmp")
     if not is_plat("windows") then
@@ -95,11 +100,10 @@ target("app")
     end
 ```
 
-Build with `LMP_PREFIX=/path/to/lmp-prefix xmake`. Provide the include
-directory containing a compatible `pctx.h` from the pctx project. Installation
-also generates CMake and pkg-config import metadata. With a shared build, ensure
-the runtime loader can find the installed library (for example, set
-`LD_LIBRARY_PATH` on Linux).
+Build with `LMP_PREFIX=/path/to/lmp-prefix xmake`. Installation also generates
+CMake and pkg-config import metadata. With a shared build, ensure the runtime
+loader can find the installed library (for example, set `LD_LIBRARY_PATH` on
+Linux).
 
 ## Create an xmake package
 

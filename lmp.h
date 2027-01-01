@@ -536,6 +536,11 @@ int lmpq_cmp_z(const lmpq_t a, const lmpz_t b);
 int lmpq_cmp_si(const lmpq_t a, slimb_t b);
 int lmpq_cmp_ui(const lmpq_t a, limb_t b);
 
+int lmpq_equal(const lmpq_t a, const lmpq_t b);
+int lmpq_equal_lmpz(const lmpq_t a, const lmpz_t b);
+int lmpq_equal_si(const lmpq_t a, slimb_t b);
+int lmpq_equal_ui(const lmpq_t a, limb_t b);
+
 int lmpq_is_zero(const lmpq_t q);
 int lmpq_is_one(const lmpq_t q);
 int lmpq_is_pm1(const lmpq_t q);
